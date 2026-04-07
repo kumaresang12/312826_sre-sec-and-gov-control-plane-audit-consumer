@@ -153,9 +153,8 @@ class TestProcessAuditEvent:
 
         params = mock_db.execute.call_args[0][1]
         payload = json.loads(params["payload"])
-        assert payload["decision_id"] == "dec-0001-0002-0003"
-        assert payload["decision"] == "allow"
-        assert payload["api_uri"] == "/v1/authorize"
+        assert payload["request_payload"] == {"resource": "/api/data", "action": "read"}
+        assert payload["response_payload"] == {"allowed": True}
 
     def test_resource_type_read_from_message(self, sample_audit_event):
         mock_db = MagicMock()
@@ -263,12 +262,11 @@ class TestMapMessageToParams:
         parsed = json.loads(params["actor_roles"])
         assert parsed == ["admin", "viewer"]
 
-    def test_payload_contains_decision_fields(self, sample_audit_event):
+    def test_payload_contains_request_response(self, sample_audit_event):
         params = _map_message_to_params(sample_audit_event)
         payload = json.loads(params["payload"])
-        assert payload["decision_id"] == "dec-0001-0002-0003"
-        assert payload["decision"] == "allow"
-        assert payload["evaluation_time_ms"] == 42
+        assert payload["request_payload"] == {"resource": "/api/data", "action": "read"}
+        assert payload["response_payload"] == {"allowed": True}
 
 
 # ═══════════════════════════════════════════════════════════════════════════

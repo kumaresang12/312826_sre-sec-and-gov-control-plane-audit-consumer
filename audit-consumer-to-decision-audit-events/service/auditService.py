@@ -86,12 +86,11 @@ def process_audit_event(message: Dict[str, Any]) -> None:
 
     params = _map_message_to_params(message)
     _db.execute(_INSERT_SQL, params)
-    payload = message.get("payload", {})
     logger.info(
         "Audit event persisted: event_id=%s tenant=%s decision=%s",
         message.get("event_id"),
         message.get("tenant_id"),
-        payload.get("decision"),
+        message.get("decision"),
     )
 
 
@@ -102,8 +101,9 @@ def _map_message_to_params(msg: Dict[str, Any]) -> Dict[str, Any]:
     Map a Kafka audit event dict to the named parameters expected by
     ``_INSERT_SQL``.
 
-    Envelope-level fields (event_id, tenant_id, actor_id, etc.) are
-    read from the top level.  Decision-specific fields live inside the
+    Envelope-level fields (event_id, tenant_id, actor_id, etc.) and
+    decision-specific fields are read from the top level.  Only
+    ``request_payload`` and ``response_payload`` are read from the
     nested ``payload`` dict.
 
     JSONB columns are serialised to JSON strings via ``_to_jsonb``.
@@ -111,28 +111,28 @@ def _map_message_to_params(msg: Dict[str, Any]) -> Dict[str, Any]:
     payload = msg.get("payload", {})
     return {
         "event_id": msg.get("event_id"),
-        "decision_id": payload.get("decision_id"),
+        "decision_id": msg.get("decision_id"),
         "trace_id": msg.get("trace_id"),
         "request_id": msg.get("request_id"),
         "tenant_id": msg.get("tenant_id", "unknown"),
-        "decision": payload.get("decision", "deny"),
-        "policy_version": payload.get("policy_version", "v1.0.0"),
+        "decision": msg.get("decision", "deny"),
+        "policy_version": msg.get("policy_version", "v1.0.0"),
         "request_payload": _to_jsonb(payload.get("request_payload", {})),
         "response_payload": _to_jsonb(payload.get("response_payload", {})),
         "actor_username": msg.get("actor_id"),
         "actor_roles": _to_jsonb(msg.get("actor_roles", [])),
-        "api_uri": payload.get("api_uri"),
-        "api_verb": payload.get("api_verb"),
-        "graphql_type": payload.get("graphql_type"),
-        "graphql_operation": payload.get("graphql_operation"),
-        "data_class": payload.get("data_class"),
-        "target_region": payload.get("target_region"),
-        "denial_reasons": _to_jsonb(payload.get("denial_reasons", [])),
-        "client_azp": payload.get("client_azp"),
-        "client_aud": _to_jsonb(payload.get("client_aud")),
+        "api_uri": msg.get("api_uri"),
+        "api_verb": msg.get("api_verb"),
+        "graphql_type": msg.get("graphql_type"),
+        "graphql_operation": msg.get("graphql_operation"),
+        "data_class": msg.get("data_class"),
+        "target_region": msg.get("target_region"),
+        "denial_reasons": _to_jsonb(msg.get("denial_reasons", [])),
+        "client_azp": msg.get("client_azp"),
+        "client_aud": _to_jsonb(msg.get("client_aud")),
         "source_region": msg.get("region"),
         "timestamp": msg.get("timestamp"),
-        "evaluation_time_ms": payload.get("evaluation_time_ms"),
+        "evaluation_time_ms": msg.get("evaluation_time_ms"),
     }
 
 
