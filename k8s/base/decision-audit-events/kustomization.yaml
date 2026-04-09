@@ -1,0 +1,100 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - deployment.yaml
+
+commonLabels:
+  app: audit-consumer-to-decision-audit-events
+  consumer-type: postgres
+
+patches:
+  - patch: |-
+      - op: replace
+        path: /metadata/name
+        value: audit-consumer-to-decision-audit-events
+      - op: replace
+        path: /metadata/namespace
+        value: decision-audit-events
+      - op: replace
+        path: /spec/selector/matchLabels/app
+        value: audit-consumer-to-decision-audit-events
+      - op: replace
+        path: /spec/template/metadata/labels/app
+        value: audit-consumer-to-decision-audit-events
+      - op: replace
+        path: /spec/template/spec/containers/0/name
+        value: audit-consumer-to-decision-audit-events
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: audit-consumer-to-decision-audit-events
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: audit-consumer-to-decision-audit-events
+      spec:
+        template:
+          spec:
+            containers:
+              - name: audit-consumer-to-decision-audit-events
+                env:
+                  - name: KAFKA_SECURITY_PROTOCOL
+                    value: "${KAFKA_SECURITY_PROTOCOL}"
+    target:
+      kind: Deployment
+      name: audit-consumer-to-decision-audit-events
+  - patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: KAFKA_BOOTSTRAP_SERVERS
+          value: "${KAFKA_BOOTSTRAP_SERVERS}"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: KAFKA_SASL_USERNAME
+          value: "${KAFKA_SASL_USERNAME}"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: KAFKA_SASL_PASSWORD
+          value: "${KAFKA_SASL_PASSWORD}"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: KAFKA_SSL_CA_LOCATION
+          value: "${KAFKA_SSL_CA_LOCATION}"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: POSTGRES_HOST
+          value: "${POSTGRES_HOST}"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: POSTGRES_PORT
+          value: "${POSTGRES_PORT}"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: POSTGRES_DB
+          value: "${POSTGRES_DB}"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: POSTGRES_USER
+          value: "${POSTGRES_USER}"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: POSTGRES_PASSWORD
+          value: "${POSTGRES_PASSWORD}"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: POSTGRES_SCHEMA
+          value: "${POSTGRES_SCHEMA}"
+    target:
+      kind: Deployment
+      name: audit-consumer-to-decision-audit-events
