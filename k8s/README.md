@@ -24,7 +24,7 @@ k8s/
 │       └── kustomization.yaml
 │
 └── overlays/                       # Environment-specific overlays
-    ├── devops/                     # DevOps/sandbox environment
+    ├── sandbox/                     # sandbox/sandbox environment
     │   ├── domain-event-router/
     │   ├── audit-events/
     │   └── decision-audit-events/
@@ -56,7 +56,7 @@ k8s/
 
 | Environment | Replicas | Purpose |
 |-------------|----------|---------|
-| **devops** / **dev** | 1 | Single instance for development/testing |
+| **sandbox** / **dev** | 1 | Single instance for development/testing |
 | **staging** | 2 | Increased parallelism for staging validation |
 | **prod** | 3 | Maximum parallelism within partition count |
 
@@ -66,7 +66,7 @@ k8s/
 
 | Environment | CPU Request | Memory Request | CPU Limit | Memory Limit |
 |-------------|-------------|----------------|-----------|--------------|
-| **devops** / **dev** | 100m | 256Mi | 250m | 512Mi |
+| **sandbox** / **dev** | 100m | 256Mi | 250m | 512Mi |
 | **staging** | 200m | 384Mi | 400m | 768Mi |
 | **prod** | 250m | 512Mi | 500m | 1Gi |
 
@@ -74,7 +74,7 @@ k8s/
 
 | Environment | LOG_LEVEL |
 |-------------|-----------|
-| **devops** / **dev** | DEBUG |
+| **sandbox** / **dev** | DEBUG |
 | **staging** / **prod** | INFO |
 
 ## Building Manifests

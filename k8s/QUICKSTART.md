@@ -2,7 +2,7 @@
 
 ## Deploy Commands by Environment
 
-### Development (devops/dev)
+### Development (sandbox/dev)
 ```bash
 # Build and preview
 kustomize build k8s/overlays/dev/domain-event-router
@@ -49,7 +49,7 @@ kustomize build k8s/overlays/prod/audit-events | envsubst | kubectl apply -f -
 
 ## Environment Comparison
 
-| Setting | devops/dev | staging | prod |
+| Setting | sandbox/dev | staging | prod |
 |---------|------------|---------|------|
 | Replicas | 1 | 2 | 3 |
 | CPU Request | 100m | 200m | 250m |
@@ -84,7 +84,7 @@ k8s/
 │   ├── audit-events/
 │   └── decision-audit-events/
 └── overlays/                  # Environment overlays
-    ├── devops/
+    ├── sandbox/
     ├── dev/
     ├── staging/
     └── prod/
