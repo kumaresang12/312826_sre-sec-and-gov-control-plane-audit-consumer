@@ -78,7 +78,7 @@ jobs:
 
       # Working directory where the application source code is located
       # Prefixed automatically to dockerfile, docker-context, and k8s-manifests-path
-      working-directory: .
+      working-directory: audit-consumer-domain-event-router
 
       # ─────────────────────────────────────────────────────────────────────────
       # ENVIRONMENT CONFIGURATION
@@ -136,8 +136,9 @@ jobs:
       k8s-namespace: 'audit-domain-event-router'
 
       # Path to Kubernetes manifests (relative to repository root)
-      # Contains a per-consumer kustomization.yaml and patches
-      k8s-manifests-path: k8s/consumers/domain-event-router
+      # Use the kostumize overlay for the selected deployment environment
+      k8s-manifests-path: k8s/overlays/${{ inputs.environment}}/domain-event-router
+
 
       # Name of the Kubernetes Deployment resource to update
       # Used to verify rollout status after deployment
@@ -176,7 +177,7 @@ jobs:
  
       # Dry-run mode - preview deployment without making actual changes
       # Useful for validating manifests and seeing what would be deployed
-      dry-run: ${{ inputs.dry-run || false }}
+      dry-run: ${{ inputs['dry-run'] || false }}
 
     # Inherit all secrets from the calling workflow
     # AWS does not require any additional secrets for this workflow since it uses GitHub OIDC for AWS credentials
