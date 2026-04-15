@@ -13,7 +13,7 @@
 # 3. IAM role must allow this repository (312826_sre-sec-and-gov-control-plane-audit-consumer)
 # =============================================================================
 
-name: Build and Deploy
+name: Build and Deploy ECR
 
 on:
   # push:

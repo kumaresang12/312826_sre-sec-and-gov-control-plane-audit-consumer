@@ -23,10 +23,10 @@ COPY docker/audit-consumer-to-audit-events/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy existing application code and shared modules
-COPY app/ ./app/
-COPY data/ ./data/
-COPY middleware/ ./middleware/
-COPY service/ ./service/
+COPY audit-consumer-to-audit-events/app/ ./app/
+COPY audit-consumer-to-audit-events/data/ ./data/
+COPY audit-consumer-to-audit-events/middleware/ ./middleware/
+COPY audit-consumer-to-audit-events/service/ ./service/
 
 # Create non-root user for security
 RUN useradd -m -u 1000 appuser && \
