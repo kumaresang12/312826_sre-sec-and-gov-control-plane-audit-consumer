@@ -87,9 +87,9 @@ jobs:
   # ============================================
   build-audit-consumer-domain-event-router:
     name: Build — Domain Event Router
-    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@v1.0.0
     with:
-      working-directory: .
+      working-directory: audit-consumer-domain-event-router
       environment: ${{ inputs.environment }}
       python-version: '3.11'
       install-method: requirements
@@ -112,9 +112,9 @@ jobs:
   # ============================================
   build-audit-consumer-to-audit-events:
     name: Build — Audit Events Persister
-    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@v1.0.0
     with:
-      working-directory: .
+      working-directory: audit-consumer-to-audit-events
       environment: ${{ inputs.environment }}
       python-version: '3.11'
       install-method: requirements
@@ -137,9 +137,9 @@ jobs:
   # ============================================
   build-audit-consumer-to-decision-audit-events:
     name: Build — Decision Audit Events Persister
-    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@v1.0.0
     with:
-      working-directory: .
+      working-directory: audit-consumer-to-decision-audit-events
       environment: ${{ inputs.environment }}
       python-version: '3.11'
       install-method: requirements
