@@ -23,7 +23,7 @@ COPY audit-consumer-domain-event-router/docker/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy shared modules from repo root
-COPY ../middleware/ ./middleware/
+# COPY middleware/ ./middleware/
 
 # Copy consumer application code
 COPY audit-consumer-domain-event-router/app/ ./app/
