@@ -89,7 +89,7 @@ jobs:
     name: Build — Domain Event Router
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
-      working-directory: audit-consumer-domain-event-router
+      working-directory: .
       environment: ${{ inputs.environment }}
       python-version: '3.11'
       install-method: requirements
@@ -114,7 +114,7 @@ jobs:
     name: Build — Audit Events Persister
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
-      working-directory: audit-consumer-to-audit-events
+      working-directory: .
       environment: ${{ inputs.environment }}
       python-version: '3.11'
       install-method: requirements
@@ -139,7 +139,7 @@ jobs:
     name: Build — Decision Audit Events Persister
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     with:
-      working-directory: audit-consumer-to-decision-audit-events
+      working-directory: .
       environment: ${{ inputs.environment }}
       python-version: '3.11'
       install-method: requirements
