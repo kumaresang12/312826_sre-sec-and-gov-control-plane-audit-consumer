@@ -93,11 +93,11 @@ jobs:
       environment: ${{ inputs.environment }}
       python-version: '3.11'
       install-method: requirements
-      requirements-file: docker/requirements.txt
+      requirements-file: docker/audit-consumer-domain-event-router/requirements.txt
       lint-paths: 'app data service middleware'
       coverage-threshold: '80'
       ecr-repository: 'sre-devops/audit-consumer-domain-event-router'
-      dockerfile: docker/Dockerfile
+      dockerfile: docker/audit-consumer-domain-event-router/Dockerfile
       docker-context: '.'
       image-tag: ${{ github.sha }}
       deploy: false
@@ -118,11 +118,11 @@ jobs:
       environment: ${{ inputs.environment }}
       python-version: '3.11'
       install-method: requirements
-      requirements-file: docker/requirements.txt
+      requirements-file: docker/audit-consumer-to-audit-events/requirements.txt
       lint-paths: 'app data service middleware'
       coverage-threshold: '80'
       ecr-repository: 'sre-devops/audit-consumer-to-audit-events'
-      dockerfile: docker/Dockerfile
+      dockerfile: docker/audit-consumer-to-audit-events/Dockerfile
       docker-context: '.'
       image-tag: ${{ github.sha }}
       deploy: false
@@ -143,11 +143,11 @@ jobs:
       environment: ${{ inputs.environment }}
       python-version: '3.11'
       install-method: requirements
-      requirements-file: docker/requirements.txt
+      requirements-file: docker/audit-consumer-to-decision-audit-events/requirements.txt
       lint-paths: 'app data service middleware'
       coverage-threshold: '80'
       ecr-repository: 'sre-devops/audit-consumer-to-decision-audit-events'
-      dockerfile: docker/Dockerfile
+      dockerfile: docker/audit-consumer-to-decision-audit-events/Dockerfile
       docker-context: '.'
       image-tag: ${{ github.sha }}
       deploy: false

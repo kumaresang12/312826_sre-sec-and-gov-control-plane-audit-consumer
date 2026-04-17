@@ -17,15 +17,17 @@ RUN apt-get update && \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy consumer-specific requirements first for better caching
-COPY docker/audit-consumer-domain-event-router/requirements.txt .
+COPY audit-consumer-domain-event-router/docker/requirements.txt .
 
 # Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy existing application code and shared modules
+# Copy shared modules from repo root
+COPY middleware/ ./middleware/
+
+# Copy consumer application code
 COPY audit-consumer-domain-event-router/app/ ./app/
 COPY audit-consumer-domain-event-router/data/ ./data/
-COPY audit-consumer-domain-event-router/middleware/ ./middleware/
 COPY audit-consumer-domain-event-router/service/ ./service/
 
 # Create non-root user for security
