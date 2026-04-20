@@ -1,0 +1,67 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: audit-events
+
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: Deployment
+      name: audit-consumer-to-audit-events
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/cpu
+        value: 200m
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/memory
+        value: 384Mi
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: 400m
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 768Mi
+      - op: replace
+        path: /spec/template/spec/containers/0/env/1/value
+        value: INFO
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: audit-consumer-to-audit-events
+      spec:
+        template:
+          spec:
+            containers:
+              - name: audit-consumer-to-audit-events
+                env:
+                  - name: KAFKA_SECURITY_PROTOCOL
+                    value: "${KAFKA_SECURITY_PROTOCOL}"
+                  - name: KAFKA_BOOTSTRAP_SERVERS
+                    value: "${KAFKA_BOOTSTRAP_SERVERS}"
+                  - name: KAFKA_SASL_USERNAME
+                    value: "${KAFKA_SASL_USERNAME}"
+                  - name: KAFKA_SASL_PASSWORD
+                    value: "${KAFKA_SASL_PASSWORD}"
+                  - name: KAFKA_SSL_CA_LOCATION
+                    value: "${KAFKA_SSL_CA_LOCATION}"
+                  - name: POSTGRES_HOST
+                    value: "${POSTGRES_HOST}"
+                  - name: POSTGRES_PORT
+                    value: "${POSTGRES_PORT}"
+                  - name: POSTGRES_DB
+                    value: "${POSTGRES_DB}"
+                  - name: POSTGRES_USER
+                    value: "${POSTGRES_USER}"
+                  - name: POSTGRES_PASSWORD
+                    value: "${POSTGRES_PASSWORD}"
+                  - name: POSTGRES_SCHEMA
+                    value: "${POSTGRES_SCHEMA}"
+    target:
+      kind: Deployment
+      name: audit-consumer-to-audit-events

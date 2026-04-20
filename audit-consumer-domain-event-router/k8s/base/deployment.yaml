@@ -45,8 +45,6 @@ spec:
               value: PLAIN
             - name: KAFKA_SSL_CA_LOCATION
               value: /etc/ssl/certs/ca-certificates.crt
-            - name: ROUTER_ROUTING_TABLE
-              value: '{"decision-service":"secgov.decision.audit.events"}'
           resources:
             requests:
               memory: "256Mi"
