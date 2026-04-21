@@ -12,6 +12,8 @@
 
 name: Build and Deploy - Decision Audit Events
 
+run-name: "Build and Deploy - Decision Audit Events [${{ inputs.environment }}/${{ (inputs.deploy && 'deploy') || (inputs['dry-run'] && 'dry-run') || 'build' }}]"
+
 on:
   workflow_dispatch:
     inputs:
@@ -63,6 +65,36 @@ permissions:
 
 jobs:
   # ============================================
+  validate-environment:
+    name: Validate Environment
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'devops17' }}
+    outputs:
+      environment-type: ${{ steps.validate-environment-type.outputs.environment-type }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Validate Environment Exists
+        uses: Accenture-NEU/312826_ci-cd/.github/actions/validate-environment@v1.0.0
+        with:
+          environment: ${{ inputs.environment }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          module-name: 'audit-consumer-to-decision-audit-events'
+
+      - name: Validate ENVIRONMENT_TYPE Variable
+        id: validate-environment-type
+        run: |
+          ENV_TYPE="${{ vars.ENVIRONMENT_TYPE }}"
+          if [[ -z "$ENV_TYPE" ]]; then
+            echo "ERROR: ENVIRONMENT_TYPE is empty. Please set GitHub environment variable ENVIRONMENT_TYPE (example: development, staging, production, sandbox)."
+            exit 1
+          fi
+          echo "environment-type=$ENV_TYPE" >> $GITHUB_OUTPUT
+          echo "ENVIRONMENT_TYPE resolved to: $ENV_TYPE"
+
+  # ============================================
   # JOB: BUILD AND DEPLOY (Reusable Workflow)
   # ============================================
   # This job invokes the centralized app-build-deploy reusable workflow
@@ -73,7 +105,8 @@ jobs:
   # ============================================
   build-and-deploy:
     name: Build & Deploy - Decision Audit Events
-    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@v1.0.0
+    needs: validate-environment
     with:
 
       # Working directory where the application source code is located
@@ -102,7 +135,7 @@ jobs:
       requirements-file: requirements.txt
 
       # Directories to lint with flake8/black/isort (space-separated)
-      lint-paths: 'src tests'
+      lint-paths: 'app service data tests'
 
       # Minimum code coverage percentage required for the build to pass
       # Tests will fail if coverage drops below this threshold
@@ -113,13 +146,16 @@ jobs:
       # ─────────────────────────────────────────────────────────────────────────
       # ECR repository name (without the full URI), containing namespace if applicable
       # The full URI is constructed as: <account>.dkr.ecr.<region>.amazonaws.com/<namespace><repo>
-      ecr-repository: 'audit/audit-consumer-to-decision-audit-events'
+      ecr-repository: 'sre-devops/audit-consumer-to-decision-audit-events'
 
-      # Path to the Dockerfile relative to the repository root
-      dockerfile: Dockerfile
+      # Path to the Dockerfile relative to working-directory.
+      # The reusable workflow prefixes working-directory, so this resolves to:
+      # audit-consumer-to-decision-audit-events/../docker/audit-consumer-to-decision-audit-events/Dockerfile
+      dockerfile: ../docker/audit-consumer-to-decision-audit-events/Dockerfile
 
-      # Docker build context directory (. = repository root)
-      docker-context: '.'
+      # Docker build context relative to working-directory.
+      # Use repo root because Dockerfile COPY paths reference top-level folders.
+      docker-context: '..'
 
       # Primary image tag - using git commit SHA for traceability
       # This ensures every build has a unique, immutable tag
@@ -136,8 +172,9 @@ jobs:
       k8s-namespace: 'decision-audit-events'
 
       # Path to Kubernetes manifests (relative to repository root)
-      # Use the kostumize overlay for the selected deployment environment
-      k8s-manifests-path: k8s/overlays/${{ inputs.environment}}/decision-audit-events
+      # Uses ENVIRONMENT_TYPE from validate-environment job output
+      # Example: development, production, sandbox, staging
+      k8s-manifests-path: k8s/overlays/${{ needs.validate-environment.outputs.environment-type }}
 
       # Name of the Kubernetes Deployment resource to update
       # Used to verify rollout status after deployment
