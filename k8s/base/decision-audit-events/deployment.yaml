@@ -40,11 +40,7 @@ spec:
             - name: KAFKA_CONSUMER_ENABLE_AUTO_COMMIT
               value: "false"
             - name: KAFKA_SECURITY_PROTOCOL
-              value: "SASL_SSL"
-            - name: KAFKA_SASL_MECHANISM
-              value: PLAIN
-            - name: KAFKA_SSL_CA_LOCATION
-              value: /etc/ssl/certs/ca-certificates.crt
+              value: "PLAINTEXT"
             - name: POSTGRES_PORT
               value: "5432"
             - name: POSTGRES_SCHEMA

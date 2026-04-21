@@ -40,11 +40,7 @@ spec:
             - name: KAFKA_CONSUMER_ENABLE_AUTO_COMMIT
               value: "false"
             - name: KAFKA_SECURITY_PROTOCOL
-              value: "SASL_SSL"
-            - name: KAFKA_SASL_MECHANISM
-              value: PLAIN
-            - name: KAFKA_SSL_CA_LOCATION
-              value: /etc/ssl/certs/ca-certificates.crt
+              value: "PLAINTEXT"
             - name: ROUTER_ROUTING_TABLE
               value: '{"decision-service":"secgov.decision.audit.events"}'
           resources:
