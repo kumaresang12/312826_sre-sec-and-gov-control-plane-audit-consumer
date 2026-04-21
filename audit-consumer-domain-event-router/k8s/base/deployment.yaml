@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit-consumer-domain-event-router
+  namespace: audit-domain-event-router
+  labels:
+    app: audit-consumer-domain-event-router
+    version: v1
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: audit-consumer-domain-event-router
+  template:
+    metadata:
+      labels:
+        app: audit-consumer-domain-event-router
+        version: v1
+    spec:
+      containers:
+        - name: audit-consumer-domain-event-router
+          image: audit-consumer-domain-event-router
+          imagePullPolicy: Always
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: KAFKA_CONSUMER_TOPIC
+              value: secgov.audit.events
+            - name: KAFKA_CONSUMER_GROUP_ID
+              value: domain-event-router-group
+            - name: KAFKA_CONSUMER_AUTO_OFFSET_RESET
+              value: earliest
+            - name: KAFKA_CONSUMER_ENABLE_AUTO_COMMIT
+              value: "false"
+            - name: KAFKA_SECURITY_PROTOCOL
+              value: "SASL_SSL"
+            - name: KAFKA_SASL_MECHANISM
+              value: PLAIN
+            - name: KAFKA_SSL_CA_LOCATION
+              value: /etc/ssl/certs/ca-certificates.crt
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - "pgrep -f python || exit 1"
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+      restartPolicy: Always
