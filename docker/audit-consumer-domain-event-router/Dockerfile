@@ -25,7 +25,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy existing application code and shared modules
 COPY audit-consumer-domain-event-router/app/ ./app/
 COPY audit-consumer-domain-event-router/data/ ./data/
-COPY audit-consumer-domain-event-router/middleware/ ./middleware/
 COPY audit-consumer-domain-event-router/service/ ./service/
 
 # Create non-root user for security
