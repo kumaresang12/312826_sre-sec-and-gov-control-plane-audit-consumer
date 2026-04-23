@@ -24,6 +24,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy existing application code and shared modules
 COPY audit-consumer-to-decision-audit-events/app/ ./app/
+COPY audit-consumer-to-decision-audit-events/config/ ./config/
 COPY audit-consumer-to-decision-audit-events/data/ ./data/
 COPY audit-consumer-to-decision-audit-events/service/ ./service/
 
