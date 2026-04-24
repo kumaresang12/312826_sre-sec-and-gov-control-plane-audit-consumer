@@ -40,4 +40,5 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD pgrep -f "python.*app.main" || exit 1
 
 # Run the Kafka consumer application
-CMD ["python", "-m", "app.main"]
+CMD ["sh", "-c", "while true; do python app/main.py; echo 'Restarting...'; sleep 5; done"]
+
