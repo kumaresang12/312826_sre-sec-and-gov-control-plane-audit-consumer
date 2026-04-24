@@ -10,15 +10,19 @@ import logging
 from typing import Any, Dict, Optional
 
 from data.postgreSQLAdapter import PostgreSQLAdapter
+from config.config import get_config
 
 logger = logging.getLogger(__name__)
+
+# Get schema from config or default
+_SCHEMA = get_config().get("postgres", {}).get("schema", "public")
 
 # ── Module-level adapter reference ───────────────────────────────────────────
 
 _db: Optional[PostgreSQLAdapter] = None
 
-_INSERT_SQL = """
-    INSERT INTO decision_audit_events (
+_INSERT_SQL = f"""
+    INSERT INTO {_SCHEMA}.decision_audit_events (
         event_id, decision_id, trace_id, request_id, tenant_id,
         decision, policy_version,
         request_payload, response_payload,
