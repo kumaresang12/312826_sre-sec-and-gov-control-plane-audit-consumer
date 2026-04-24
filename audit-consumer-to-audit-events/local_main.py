@@ -35,7 +35,7 @@ os.environ.setdefault("POSTGRES_PORT", "5433")
 os.environ.setdefault("POSTGRES_DB", "audit_events")
 os.environ.setdefault("POSTGRES_USER", "audit")
 os.environ.setdefault("POSTGRES_PASSWORD", "password")
-os.environ.setdefault("POSTGRES_SCHEMA", "secgov_audit")
+os.environ.setdefault("POSTGRES_SCHEMA", "public")
 
 # ── Logging ──────────────────────────────────────────────────────────────────
 os.environ.setdefault("LOG_LEVEL", "INFO")
