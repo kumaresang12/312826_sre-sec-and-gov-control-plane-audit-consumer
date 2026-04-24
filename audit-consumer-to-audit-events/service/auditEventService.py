@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 _db: Optional[PostgreSQLAdapter] = None
 
 _INSERT_SQL = """
-    INSERT INTO audit_events (
+    INSERT INTO public.audit_events (
         event_id, event_type, event_version,
         tenant_id, timestamp,
         actor_id, actor_roles,
