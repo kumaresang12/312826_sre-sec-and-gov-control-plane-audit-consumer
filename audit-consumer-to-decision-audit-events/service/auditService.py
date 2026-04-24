@@ -15,7 +15,7 @@ from config.config import get_config
 logger = logging.getLogger(__name__)
 
 # Get schema from config or default
-_SCHEMA = get_config().get("postgres", {}).get("schema", "public")
+_SCHEMA = get_config().get("postgres", {}).get("schema", "secgov_audit")
 
 # ── Module-level adapter reference ───────────────────────────────────────────
 

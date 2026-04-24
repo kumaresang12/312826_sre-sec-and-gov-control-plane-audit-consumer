@@ -37,7 +37,7 @@ CONFIG = {
         "database": os.getenv("POSTGRES_DB", "audit_events"),
         "user": os.getenv("POSTGRES_USER", "audit"),
         "password": os.getenv("POSTGRES_PASSWORD", "password"),
-        "schema": os.getenv("POSTGRES_SCHEMA", "public"),
+        "schema": os.getenv("POSTGRES_SCHEMA", "secgov_audit"),
         "minConnections": int(os.getenv("POSTGRES_MIN_CONNECTIONS", "1")),
         "maxConnections": int(os.getenv("POSTGRES_MAX_CONNECTIONS", "5")),
     },
