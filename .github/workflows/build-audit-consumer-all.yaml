@@ -1,5 +1,5 @@
 name: Centralized Audit Consumer Pipeline
-run-name: Audit Consumer All - [${{ inputs.stage }} - ${{ inputs.environment }}]
+run-name: Audit Consumer All - [${{ inputs.environment }}/${{ (inputs.deploy && 'deploy') || (inputs['dry-run'] && 'dry-run') || 'build' }} - ${{ inputs.environment }}]
 
 on:
   workflow_dispatch:
@@ -20,17 +20,17 @@ on:
         type: boolean
         default: false
       enable_domain_event_router:
-        description: 'Domain Event Router Pipeline'
+        description: 'Domain Event Router'
         required: false
         type: boolean
         default: true
       enable_audit_events:
-        description: 'Audit Events Pipeline'
+        description: 'Audit Events'
         required: false
         type: boolean
         default: true
       enable_decision_audit_events:
-        description: 'Decision Audit Events Pipeline'
+        description: 'Decision Audit Events'
         required: false
         type: boolean
         default: true
