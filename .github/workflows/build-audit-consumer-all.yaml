@@ -1,5 +1,5 @@
 name: Centralized Audit Consumer Pipeline
-run-name: Audit Consumer All - [${{ inputs.environment }}/${{ (inputs.deploy && 'deploy') || (inputs['dry-run'] && 'dry-run') || 'build' }} - ${{ inputs.environment }}]
+run-name: Audit Consumer All - [${{ (inputs.deploy && 'deploy') || (inputs['dry-run'] && 'dry-run') || 'build' }} - ${{ inputs.environment }}]
 
 on:
   workflow_dispatch:
@@ -72,7 +72,7 @@ jobs:
 
   audit_events:
     name: Audit Consumer To Audit Events
-    needs: init
+    needs: [init, domain_event_router]
     if: inputs.enable_audit_events
     uses: ./.github/workflows/build-deploy-audit-events.yml
     with:
@@ -83,7 +83,7 @@ jobs:
 
   decision_audit_events:
     name: Audit Consumer To Decision Audit Events
-    needs: init
+    needs: [init, domain_event_router, audit_events]
     if: inputs.enable_decision_audit_events
     uses: ./.github/workflows/build-deploy-decision-audit-events.yml
     with:
