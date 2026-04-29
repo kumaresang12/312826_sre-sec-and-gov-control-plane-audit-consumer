@@ -1,0 +1,189 @@
+name: Centralized Audit Consumer Pipeline
+run-name: Audit Consumer All - [${{ inputs.stage }} - ${{ inputs.environment }}]
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target Environment (e.g., dev, staging, prod)'
+        required: true
+        type: string
+        default: 'devops18'
+      deploy:
+        description: 'Whether to deploy the pipelines (true/false)'
+        required: false
+        type: boolean
+        default: false
+      dry_run:
+        description: 'Whether to run in dry-run mode (true/false)'
+        required: false
+        type: boolean
+        default: false
+      enable_domain_event_router:
+        description: 'Run Domain Event Router Pipeline'
+        required: false
+        type: boolean
+        default: true
+      enable_audit_events:
+        description: 'Run Audit Events Pipeline'
+        required: false
+        type: boolean
+        default: true
+      enable_decision_audit_events:
+        description: 'Run Decision Audit Events Pipeline'
+        required: false
+        type: boolean
+        default: true
+        
+permissions:
+  contents: write
+  id-token: write
+  actions: read
+  security-events: write
+
+jobs:
+  init:
+    name: Initialize Pipeline
+    runs-on: ubuntu-latest
+    outputs:
+      start_time: ${{ steps.init.outputs.start_time }}
+    steps:
+      - name: Init
+        id: init
+        run: |
+          echo "start_time=$(date -u +%s)" >> $GITHUB_OUTPUT
+          echo "🚀 Starting Centralized Audit Consumer Pipeline"
+          echo "  Environment: ${{ inputs.environment }}"
+          echo "  Stage: ${{ inputs.stage }}"
+          echo "  Run Domain Event Router: ${{ inputs.enable_domain_event_router }}"
+          echo "  Run Audit Events: ${{ inputs.enable_audit_events }}"
+          echo "  Run Decision Audit Events: ${{ inputs.enable_decision_audit_events }}"
+
+  domain_event_router:
+    name: Audit Consumer Domain Event Router
+    needs: init
+    if: inputs.enable_domain_event_router
+    uses: ./.github/workflows/audit-consumer-domain-event-router.yml
+    with:
+      environment: ${{ inputs.environment }}
+      deploy: ${{ inputs.deploy }}
+      dry-run: ${{ inputs.dry_run }}
+    secrets: inherit
+
+  audit_events:
+    name: Audit Consumer To Audit Events
+    needs: init
+    if: inputs.enable_audit_events
+    uses: ./.github/workflows/audit-consumer-to-audit-events.yml
+    with:
+      environment: ${{ inputs.environment }}
+      deploy: ${{ inputs.deploy }}
+      dry-run: ${{ inputs.dry_run }}
+    secrets: inherit
+
+  decision_audit_events:
+    name: Audit Consumer To Decision Audit Events
+    needs: init
+    if: inputs.enable_decision_audit_events
+    uses: ./.github/workflows/audit-consumer-to-decision-audit-events.yml
+    with:
+      environment: ${{ inputs.environment }}
+      deploy: ${{ inputs.deploy }}
+      dry-run: ${{ inputs.dry_run }}
+    secrets: inherit
+
+  summary:
+    name: Pipeline Summary
+    runs-on: ubuntu-latest
+    needs:
+      - init
+      - domain_event_router
+      - audit_events
+      - decision_audit_events
+    if: always()
+    steps:
+      - name: Calculate Duration
+        id: duration
+        run: |
+          START_TIME="${{ needs.init.outputs.start_time }}"
+          END_TIME=$(date -u +%s)
+          DURATION=$((END_TIME - START_TIME))
+          MINUTES=$((DURATION / 60))
+          SECONDS=$((DURATION % 60))
+          echo "duration=${MINUTES}m ${SECONDS}s" >> $GITHUB_OUTPUT
+
+      - name: Generate Pipeline Summary
+        run: |
+          echo "# 🚀 Centralized Audit Consumer Pipeline Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "## Configuration" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Setting | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| **Environment** | \`${{ inputs.environment }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Stage** | \`${{ inputs.stage }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Duration** | ${{ steps.duration.outputs.duration }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Run ID** | \`${{ github.run_id }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "## Pipeline Status" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Component | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----------|--------|" >> $GITHUB_STEP_SUMMARY
+          # Domain Event Router
+          DER_STATUS="${{ needs.domain_event_router.result }}"
+          case "$DER_STATUS" in
+            success) echo "| Domain Event Router | ✅ Success |" >> $GITHUB_STEP_SUMMARY ;;
+            skipped) echo "| Domain Event Router | ⏭️ Skipped |" >> $GITHUB_STEP_SUMMARY ;;
+            failure) echo "| Domain Event Router | ❌ Failed |" >> $GITHUB_STEP_SUMMARY ;;
+            cancelled) echo "| Domain Event Router | 🚫 Cancelled |" >> $GITHUB_STEP_SUMMARY ;;
+            *) echo "| Domain Event Router | ⚠️ Unknown |" >> $GITHUB_STEP_SUMMARY ;;
+          esac
+          # Audit Events
+          AE_STATUS="${{ needs.audit_events.result }}"
+          case "$AE_STATUS" in
+            success) echo "| Audit Events | ✅ Success |" >> $GITHUB_STEP_SUMMARY ;;
+            skipped) echo "| Audit Events | ⏭️ Skipped |" >> $GITHUB_STEP_SUMMARY ;;
+            failure) echo "| Audit Events | ❌ Failed |" >> $GITHUB_STEP_SUMMARY ;;
+            cancelled) echo "| Audit Events | 🚫 Cancelled |" >> $GITHUB_STEP_SUMMARY ;;
+            *) echo "| Audit Events | ⚠️ Unknown |" >> $GITHUB_STEP_SUMMARY ;;
+          esac
+          # Decision Audit Events
+          DAE_STATUS="${{ needs.decision_audit_events.result }}"
+          case "$DAE_STATUS" in
+            success) echo "| Decision Audit Events | ✅ Success |" >> $GITHUB_STEP_SUMMARY ;;
+            skipped) echo "| Decision Audit Events | ⏭️ Skipped |" >> $GITHUB_STEP_SUMMARY ;;
+            failure) echo "| Decision Audit Events | ❌ Failed |" >> $GITHUB_STEP_SUMMARY ;;
+            cancelled) echo "| Decision Audit Events | 🚫 Cancelled |" >> $GITHUB_STEP_SUMMARY ;;
+            *) echo "| Decision Audit Events | ⚠️ Unknown |" >> $GITHUB_STEP_SUMMARY ;;
+          esac
+
+      - name: Check for Failures
+        run: |
+          FAILURES=""
+          if [ "${{ needs.domain_event_router.result }}" == "failure" ]; then
+            FAILURES="${FAILURES}Domain Event Router, "
+          fi
+          if [ "${{ needs.audit_events.result }}" == "failure" ]; then
+            FAILURES="${FAILURES}Audit Events, "
+          fi
+          if [ "${{ needs.decision_audit_events.result }}" == "failure" ]; then
+            FAILURES="${FAILURES}Decision Audit Events, "
+          fi
+          if [ -n "$FAILURES" ]; then
+            FAILURES="${FAILURES%, }"  # Remove trailing comma
+            echo "❌ The following components failed: $FAILURES"
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "## ⚠️ Action Required" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "The following components failed and require attention:" >> $GITHUB_STEP_SUMMARY
+            echo "- $FAILURES" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Please review the individual workflow logs for details." >> $GITHUB_STEP_SUMMARY
+            exit 1
+          else
+            echo "✅ All selected components completed successfully!"
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "## ✅ Pipeline Complete" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "All selected components have been processed successfully." >> $GITHUB_STEP_SUMMARY
+          fi
