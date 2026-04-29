@@ -10,27 +10,27 @@ on:
         type: string
         default: 'devops18'
       deploy:
-        description: 'Whether to deploy the pipelines (true/false)'
+        description: 'Deploy to Kubernetes after build'
         required: false
         type: boolean
         default: false
       dry_run:
-        description: 'Whether to run in dry-run mode (true/false)'
+        description: 'Dry-run deployment (preview only)'
         required: false
         type: boolean
         default: false
       enable_domain_event_router:
-        description: 'Run Domain Event Router Pipeline'
+        description: 'Domain Event Router Pipeline'
         required: false
         type: boolean
         default: true
       enable_audit_events:
-        description: 'Run Audit Events Pipeline'
+        description: 'Audit Events Pipeline'
         required: false
         type: boolean
         default: true
       enable_decision_audit_events:
-        description: 'Run Decision Audit Events Pipeline'
+        description: 'Decision Audit Events Pipeline'
         required: false
         type: boolean
         default: true
@@ -63,7 +63,7 @@ jobs:
     name: Audit Consumer Domain Event Router
     needs: init
     if: inputs.enable_domain_event_router
-    uses: ./.github/workflows/audit-consumer-domain-event-router.yml
+    uses: ./.github/workflows/build-deploy-domain-event-router.yml
     with:
       environment: ${{ inputs.environment }}
       deploy: ${{ inputs.deploy }}
@@ -74,7 +74,7 @@ jobs:
     name: Audit Consumer To Audit Events
     needs: init
     if: inputs.enable_audit_events
-    uses: ./.github/workflows/audit-consumer-to-audit-events.yml
+    uses: ./.github/workflows/build-deploy-audit-events.yml
     with:
       environment: ${{ inputs.environment }}
       deploy: ${{ inputs.deploy }}
@@ -85,7 +85,7 @@ jobs:
     name: Audit Consumer To Decision Audit Events
     needs: init
     if: inputs.enable_decision_audit_events
-    uses: ./.github/workflows/audit-consumer-to-decision-audit-events.yml
+    uses: ./.github/workflows/build-deploy-decision-audit-events.yml
     with:
       environment: ${{ inputs.environment }}
       deploy: ${{ inputs.deploy }}
