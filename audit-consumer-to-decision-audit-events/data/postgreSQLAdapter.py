@@ -19,7 +19,6 @@ Usage:
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 
-import psycopg2
 from psycopg2 import pool as pg_pool
 
 logger = logging.getLogger(__name__)

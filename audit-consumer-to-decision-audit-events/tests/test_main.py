@@ -1,7 +1,7 @@
 """
 Tests for app.main — consumer application entry point.
 """
-from unittest.mock import MagicMock, patch, call
+from unittest.mock import patch
 
 import pytest
 

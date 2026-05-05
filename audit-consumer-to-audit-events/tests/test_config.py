@@ -2,10 +2,6 @@
 Tests for config.config — environment-variable driven configuration.
 """
 import importlib
-import os
-
-import pytest
-
 
 class TestGetConfig:
     """Verify that get_config() returns the expected configuration shape."""

@@ -1,7 +1,7 @@
 """
 Tests for data.postgreSQLAdapter — generic PostgreSQL adapter.
 """
-from unittest.mock import MagicMock, patch, call
+from unittest.mock import MagicMock, patch
 
 import pytest
 

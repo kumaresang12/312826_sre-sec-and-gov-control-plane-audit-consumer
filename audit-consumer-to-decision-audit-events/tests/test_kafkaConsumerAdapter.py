@@ -2,12 +2,11 @@
 Tests for data.kafkaConsumerAdapter — generic Kafka consumer adapter.
 """
 import json
-from unittest.mock import MagicMock, patch, PropertyMock
+from unittest.mock import MagicMock, patch
 
-import pytest
 from confluent_kafka import KafkaError, KafkaException
 
-from data.kafkaConsumerAdapter import KafkaConsumerAdapter, KafkaConsumerError
+from data.kafkaConsumerAdapter import KafkaConsumerAdapter
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────

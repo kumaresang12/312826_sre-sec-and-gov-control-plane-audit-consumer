@@ -2,7 +2,7 @@
 Tests for service.routerService — route audit events to destination topics.
 """
 import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch, PropertyMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 

@@ -18,7 +18,7 @@ import asyncio
 import logging
 from typing import Any, Dict, Optional
 
-from data.kafkaProducerAdapter import KafkaProducerAdapter, KafkaProducerError
+from data.kafkaProducerAdapter import KafkaProducerAdapter
 
 logger = logging.getLogger(__name__)
 
