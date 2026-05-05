@@ -36,9 +36,6 @@ RUN useradd -m -u 1000 appuser && \
 USER appuser
 
 
-# Expose port
-EXPOSE 8000
-
 # Health check for consumer process
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD pgrep -f "python.*app.main" || exit 1
