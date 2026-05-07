@@ -172,9 +172,8 @@ jobs:
       k8s-namespace: 'decision-audit-events'
 
       # Path to Kubernetes manifests (relative to repository root)
-      # Uses ENVIRONMENT_TYPE from validate-environment job output
-      # Example: development, production, sandbox, staging
-      k8s-manifests-path: k8s/overlays/${{ needs.validate-environment.outputs.environment-type }}
+      # Uses k8s/base with environment-specific values from AWS SSM parameters
+      k8s-manifests-path: k8s/base
 
       # Name of the Kubernetes Deployment resource to update
       # Used to verify rollout status after deployment
@@ -216,6 +215,12 @@ jobs:
         POSTGRES_USER=/riai/audit/database_user
         POSTGRES_PASSWORD=/riai/audit/database_password
         POSTGRES_SCHEMA=/riai/secgov/sec_gov_ctrl_plane_audit_database_schema
+        CPU_REQUEST=/riai/secgov/audit_consumer/requests_cpu
+        CPU_LIMIT=/riai/secgov/audit_consumer/limits_cpu
+        MEMORY_REQUEST=/riai/secgov/audit_consumer/requests_memory
+        MEMORY_LIMIT=/riai/secgov/audit_consumer/limits_memory
+        REPLICAS=/riai/secgov/audit_consumer/replicas
+        LOG_LEVEL=/riai/secgov/audit_consumer/log_level
  
       # Dry-run mode - preview deployment without making actual changes
       # Useful for validating manifests and seeing what would be deployed

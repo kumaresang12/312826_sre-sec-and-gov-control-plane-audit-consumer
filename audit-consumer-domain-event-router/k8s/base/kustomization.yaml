@@ -37,6 +37,13 @@ patches:
       kind: Deployment
       name: audit-consumer-domain-event-router
   - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: ${REPLICAS}
+    target:
+      kind: Deployment
+      name: audit-consumer-domain-event-router
+  - patch: |-
       apiVersion: apps/v1
       kind: Deployment
       metadata:
@@ -47,6 +54,8 @@ patches:
             containers:
               - name: audit-consumer-domain-event-router
                 env:
+                  - name: LOG_LEVEL
+                    value: "${LOG_LEVEL}"
                   - name: KAFKA_SECURITY_PROTOCOL
                     value: "${KAFKA_SECURITY_PROTOCOL}"
                   - name: KAFKA_BOOTSTRAP_SERVERS
@@ -62,6 +71,13 @@ patches:
                       configMapKeyRef:
                         name: router-config
                         key: routing_table
+                resources:
+                  requests:
+                    memory: "${MEMORY_REQUEST}"
+                    cpu: "${CPU_REQUEST}"
+                  limits:
+                    memory: "${MEMORY_LIMIT}"
+                    cpu: "${CPU_LIMIT}"
     target:
       kind: Deployment
       name: audit-consumer-domain-event-router

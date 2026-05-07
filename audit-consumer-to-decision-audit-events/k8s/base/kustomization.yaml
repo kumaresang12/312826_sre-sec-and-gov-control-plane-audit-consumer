@@ -32,6 +32,13 @@ patches:
       kind: Deployment
       name: audit-consumer-to-decision-audit-events
   - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: ${REPLICAS}
+    target:
+      kind: Deployment
+      name: audit-consumer-to-decision-audit-events
+  - patch: |-
       apiVersion: apps/v1
       kind: Deployment
       metadata:
@@ -42,6 +49,8 @@ patches:
             containers:
               - name: audit-consumer-to-decision-audit-events
                 env:
+                  - name: LOG_LEVEL
+                    value: "${LOG_LEVEL}"
                   - name: KAFKA_SECURITY_PROTOCOL
                     value: "${KAFKA_SECURITY_PROTOCOL}"
                   - name: KAFKA_BOOTSTRAP_SERVERS
@@ -64,6 +73,13 @@ patches:
                     value: "${POSTGRES_PASSWORD}"
                   - name: POSTGRES_SCHEMA
                     value: "${POSTGRES_SCHEMA}"
+                resources:
+                  requests:
+                    memory: "${MEMORY_REQUEST}"
+                    cpu: "${CPU_REQUEST}"
+                  limits:
+                    memory: "${MEMORY_LIMIT}"
+                    cpu: "${CPU_LIMIT}"
     target:
       kind: Deployment
       name: audit-consumer-to-decision-audit-events
