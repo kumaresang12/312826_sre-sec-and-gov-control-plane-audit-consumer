@@ -7,7 +7,7 @@ metadata:
     app: audit-consumer-to-decision-audit-events
     version: v1
 spec:
-  replicas: ${REPLICAS}
+  replicas: 1
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -51,11 +51,11 @@ spec:
               value: secgov_audit
           resources:
             requests:
-              memory: "${MEMORY_REQUEST}"
-              cpu: "${CPU_REQUEST}"
+              memory: "256Mi"
+              cpu: "100m"
             limits:
-              memory: "${MEMORY_LIMIT}"
-              cpu: "${CPU_LIMIT}"
+              memory: "512Mi"
+              cpu: "500m"
           livenessProbe:
             exec:
               command:
