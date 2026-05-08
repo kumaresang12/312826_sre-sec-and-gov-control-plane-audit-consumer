@@ -2,16 +2,13 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
+  - configmap.yaml
   - deployment.yaml
 
-configMapGenerator:
-  - name: router-config
-    literals:
-      - routing_table={"decision-service":"secgov.decision.audit.events"}
-
-commonLabels:
-  app: audit-consumer-domain-event-router
-  consumer-type: router
+labels:
+  - pairs:
+      app: audit-consumer-domain-event-router
+      consumer-type: router
 
 patches:
   - patch: |-
@@ -66,11 +63,6 @@ patches:
                     value: "${KAFKA_SASL_PASSWORD}"
                   - name: KAFKA_SSL_CA_LOCATION
                     value: "${KAFKA_SSL_CA_LOCATION}"
-                  - name: ROUTER_ROUTING_TABLE
-                    valueFrom:
-                      configMapKeyRef:
-                        name: router-config
-                        key: routing_table
                 resources:
                   requests:
                     memory: "${MEMORY_REQUEST}"
