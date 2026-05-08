@@ -45,6 +45,9 @@ spec:
               value: PLAIN
             - name: KAFKA_SSL_CA_LOCATION
               value: /etc/ssl/certs/ca-certificates.crt
+          envFrom:
+            - configMapRef:
+                name: router-config
           resources:
             requests:
               memory: "256Mi"
