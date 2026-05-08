@@ -8,10 +8,10 @@ import pytest
 from data.postgreSQLAdapter import PostgreSQLAdapter, PostgreSQLAdapterError
 
 
-# ── Helper ───────────────────────────────────────────────────────────────────
+# ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _make_adapter(pg_cfg=None):
-    """Create a PostgreSQLAdapter with psycopg2 pool fully mocked."""
+    """Create a PostgreSQLAdapter with psycopg3 ConnectionPool fully mocked."""
     if pg_cfg is None:
         pg_cfg = {
             "host": "127.0.0.1",
@@ -23,11 +23,27 @@ def _make_adapter(pg_cfg=None):
             "minConnections": 1,
             "maxConnections": 5,
         }
-    with patch("data.postgreSQLAdapter.pg_pool.SimpleConnectionPool") as mock_pool_cls:
+    with patch("data.postgreSQLAdapter.ConnectionPool") as mock_pool_cls:
         mock_pool = MagicMock()
         mock_pool_cls.return_value = mock_pool
         adapter = PostgreSQLAdapter(config_override=pg_cfg)
     return adapter, mock_pool
+
+
+def _make_conn_mock(cursor_attrs=None):
+    """Build a mock connection context manager with a nested cursor context manager."""
+    mock_cursor = MagicMock()
+    if cursor_attrs:
+        for attr, value in cursor_attrs.items():
+            setattr(mock_cursor, attr, value)
+    mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
+    mock_cursor.__exit__ = MagicMock(return_value=False)
+
+    mock_conn = MagicMock()
+    mock_conn.cursor.return_value = mock_cursor
+    mock_conn.__enter__ = MagicMock(return_value=mock_conn)
+    mock_conn.__exit__ = MagicMock(return_value=False)
+    return mock_conn, mock_cursor
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -52,17 +68,17 @@ class TestPostgreSQLAdapterInit:
             "minConnections": 2,
             "maxConnections": 10,
         }
-        with patch("data.postgreSQLAdapter.pg_pool.SimpleConnectionPool") as mock_pool_cls:
+        with patch("data.postgreSQLAdapter.ConnectionPool") as mock_pool_cls:
             PostgreSQLAdapter(config_override=pg_cfg)
+        expected_conninfo = (
+            "host=db.example.com port=5432 dbname=mydb "
+            "user=myuser password=mypass options='-c search_path=my_schema'"
+        )
         mock_pool_cls.assert_called_once_with(
-            minconn=2,
-            maxconn=10,
-            host="db.example.com",
-            port=5432,
-            dbname="mydb",
-            user="myuser",
-            password="mypass",
-            options='-c search_path=my_schema',
+            expected_conninfo,
+            min_size=2,
+            max_size=10,
+            open=True,
         )
 
     def test_load_config_returns_override_when_provided(self):
@@ -79,25 +95,25 @@ class TestPostgreSQLAdapterInit:
         assert result["schema"] == "secgov_audit"
 
     def test_constructor_uses_defaults_for_missing_keys(self):
-        with patch("data.postgreSQLAdapter.pg_pool.SimpleConnectionPool") as mock_pool_cls:
+        with patch("data.postgreSQLAdapter.ConnectionPool") as mock_pool_cls:
             PostgreSQLAdapter(config_override={})
+        expected_conninfo = (
+            "host=127.0.0.1 port=5433 dbname=audit_events "
+            "user=audit password=password options='-c search_path=secgov_audit'"
+        )
         mock_pool_cls.assert_called_once_with(
-            minconn=1,
-            maxconn=5,
-            host="127.0.0.1",
-            port=5433,
-            dbname="audit_events",
-            user="audit",
-            password="password",
-            options='-c search_path=secgov_audit',
+            expected_conninfo,
+            min_size=1,
+            max_size=5,
+            open=True,
         )
 
     def test_constructor_no_schema_omits_options(self):
-        with patch("data.postgreSQLAdapter.pg_pool.SimpleConnectionPool") as mock_pool_cls:
+        with patch("data.postgreSQLAdapter.ConnectionPool") as mock_pool_cls:
             PostgreSQLAdapter(config_override={"schema": ""})
-        call_kwargs = mock_pool_cls.call_args
-        # options should not be passed when schema is empty
-        assert "options" not in call_kwargs.kwargs if call_kwargs.kwargs else True
+        conninfo = mock_pool_cls.call_args.args[0]
+        # options should not appear in conninfo when schema is empty
+        assert "options" not in conninfo
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -107,15 +123,10 @@ class TestPostgreSQLAdapterInit:
 class TestExecute:
     """Tests for execute() — write operations."""
 
-    def test_execute_success_commits_and_returns_rowcount(self):
+    def test_execute_success_returns_rowcount(self):
         adapter, mock_pool = _make_adapter()
-        mock_conn = MagicMock()
-        mock_cursor = MagicMock()
-        mock_cursor.rowcount = 1
-        mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
-        mock_cursor.__exit__ = MagicMock(return_value=False)
-        mock_conn.cursor.return_value = mock_cursor
-        mock_pool.getconn.return_value = mock_conn
+        mock_conn, mock_cursor = _make_conn_mock({"rowcount": 1})
+        mock_pool.connection.return_value = mock_conn
 
         result = adapter.execute("INSERT INTO t VALUES (%(v)s)", {"v": 1})
 
@@ -123,41 +134,26 @@ class TestExecute:
         mock_cursor.execute.assert_called_once_with(
             "INSERT INTO t VALUES (%(v)s)", {"v": 1}
         )
-        mock_conn.commit.assert_called_once()
-        mock_conn.rollback.assert_not_called()
-        mock_pool.putconn.assert_called_once_with(mock_conn)
 
-    def test_execute_rolls_back_on_exception(self):
+    def test_execute_propagates_exception(self):
         adapter, mock_pool = _make_adapter()
-        mock_conn = MagicMock()
-        mock_cursor = MagicMock()
+        mock_conn, mock_cursor = _make_conn_mock()
         mock_cursor.execute.side_effect = Exception("db error")
-        mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
-        mock_cursor.__exit__ = MagicMock(return_value=False)
-        mock_conn.cursor.return_value = mock_cursor
-        mock_pool.getconn.return_value = mock_conn
+        mock_pool.connection.return_value = mock_conn
 
         with pytest.raises(Exception, match="db error"):
             adapter.execute("INSERT INTO t VALUES (1)")
 
-        mock_conn.rollback.assert_called_once()
-        mock_conn.commit.assert_not_called()
-        mock_pool.putconn.assert_called_once_with(mock_conn)
-
-    def test_execute_always_returns_conn_to_pool(self):
+    def test_execute_exits_context_manager_on_exception(self):
         adapter, mock_pool = _make_adapter()
-        mock_conn = MagicMock()
-        mock_cursor = MagicMock()
+        mock_conn, mock_cursor = _make_conn_mock()
         mock_cursor.execute.side_effect = RuntimeError("boom")
-        mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
-        mock_cursor.__exit__ = MagicMock(return_value=False)
-        mock_conn.cursor.return_value = mock_cursor
-        mock_pool.getconn.return_value = mock_conn
+        mock_pool.connection.return_value = mock_conn
 
         with pytest.raises(RuntimeError):
             adapter.execute("BAD SQL")
 
-        mock_pool.putconn.assert_called_once_with(mock_conn)
+        mock_conn.__exit__.assert_called_once()
 
     def test_execute_raises_when_pool_closed(self):
         adapter, _ = _make_adapter()
@@ -168,13 +164,8 @@ class TestExecute:
 
     def test_execute_with_no_params(self):
         adapter, mock_pool = _make_adapter()
-        mock_conn = MagicMock()
-        mock_cursor = MagicMock()
-        mock_cursor.rowcount = 0
-        mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
-        mock_cursor.__exit__ = MagicMock(return_value=False)
-        mock_conn.cursor.return_value = mock_cursor
-        mock_pool.getconn.return_value = mock_conn
+        mock_conn, mock_cursor = _make_conn_mock({"rowcount": 0})
+        mock_pool.connection.return_value = mock_conn
 
         result = adapter.execute("DELETE FROM t WHERE 1=0")
 
@@ -191,47 +182,34 @@ class TestQuery:
 
     def test_query_returns_rows(self):
         adapter, mock_pool = _make_adapter()
-        mock_conn = MagicMock()
-        mock_cursor = MagicMock()
+        mock_conn, mock_cursor = _make_conn_mock()
         mock_cursor.fetchall.return_value = [(1, "a"), (2, "b")]
-        mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
-        mock_cursor.__exit__ = MagicMock(return_value=False)
-        mock_conn.cursor.return_value = mock_cursor
-        mock_pool.getconn.return_value = mock_conn
+        mock_pool.connection.return_value = mock_conn
 
         result = adapter.query("SELECT * FROM t")
 
         assert result == [(1, "a"), (2, "b")]
-        mock_pool.putconn.assert_called_once_with(mock_conn)
 
     def test_query_returns_empty_list(self):
         adapter, mock_pool = _make_adapter()
-        mock_conn = MagicMock()
-        mock_cursor = MagicMock()
+        mock_conn, mock_cursor = _make_conn_mock()
         mock_cursor.fetchall.return_value = []
-        mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
-        mock_cursor.__exit__ = MagicMock(return_value=False)
-        mock_conn.cursor.return_value = mock_cursor
-        mock_pool.getconn.return_value = mock_conn
+        mock_pool.connection.return_value = mock_conn
 
         result = adapter.query("SELECT * FROM t WHERE 1=0")
 
         assert result == []
 
-    def test_query_always_returns_conn_to_pool(self):
+    def test_query_exits_context_manager_on_exception(self):
         adapter, mock_pool = _make_adapter()
-        mock_conn = MagicMock()
-        mock_cursor = MagicMock()
+        mock_conn, mock_cursor = _make_conn_mock()
         mock_cursor.execute.side_effect = RuntimeError("query error")
-        mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
-        mock_cursor.__exit__ = MagicMock(return_value=False)
-        mock_conn.cursor.return_value = mock_cursor
-        mock_pool.getconn.return_value = mock_conn
+        mock_pool.connection.return_value = mock_conn
 
         with pytest.raises(RuntimeError):
             adapter.query("BAD SQL")
 
-        mock_pool.putconn.assert_called_once_with(mock_conn)
+        mock_conn.__exit__.assert_called_once()
 
     def test_query_raises_when_pool_closed(self):
         adapter, _ = _make_adapter()
@@ -242,13 +220,9 @@ class TestQuery:
 
     def test_query_with_params(self):
         adapter, mock_pool = _make_adapter()
-        mock_conn = MagicMock()
-        mock_cursor = MagicMock()
+        mock_conn, mock_cursor = _make_conn_mock()
         mock_cursor.fetchall.return_value = [(1,)]
-        mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
-        mock_cursor.__exit__ = MagicMock(return_value=False)
-        mock_conn.cursor.return_value = mock_cursor
-        mock_pool.getconn.return_value = mock_conn
+        mock_pool.connection.return_value = mock_conn
 
         result = adapter.query("SELECT * FROM t WHERE id=%(id)s", {"id": 1})
 
@@ -267,13 +241,9 @@ class TestQueryOne:
 
     def test_query_one_returns_single_row(self):
         adapter, mock_pool = _make_adapter()
-        mock_conn = MagicMock()
-        mock_cursor = MagicMock()
+        mock_conn, mock_cursor = _make_conn_mock()
         mock_cursor.fetchone.return_value = (1, "alice")
-        mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
-        mock_cursor.__exit__ = MagicMock(return_value=False)
-        mock_conn.cursor.return_value = mock_cursor
-        mock_pool.getconn.return_value = mock_conn
+        mock_pool.connection.return_value = mock_conn
 
         result = adapter.query_one("SELECT * FROM t LIMIT 1")
 
@@ -281,13 +251,9 @@ class TestQueryOne:
 
     def test_query_one_returns_none_when_no_match(self):
         adapter, mock_pool = _make_adapter()
-        mock_conn = MagicMock()
-        mock_cursor = MagicMock()
+        mock_conn, mock_cursor = _make_conn_mock()
         mock_cursor.fetchone.return_value = None
-        mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
-        mock_cursor.__exit__ = MagicMock(return_value=False)
-        mock_conn.cursor.return_value = mock_cursor
-        mock_pool.getconn.return_value = mock_conn
+        mock_pool.connection.return_value = mock_conn
 
         result = adapter.query_one("SELECT * FROM t WHERE 1=0")
 
@@ -300,20 +266,16 @@ class TestQueryOne:
         with pytest.raises(PostgreSQLAdapterError, match="Connection pool is closed"):
             adapter.query_one("SELECT 1")
 
-    def test_query_one_always_returns_conn_to_pool(self):
+    def test_query_one_exits_context_manager_on_exception(self):
         adapter, mock_pool = _make_adapter()
-        mock_conn = MagicMock()
-        mock_cursor = MagicMock()
+        mock_conn, mock_cursor = _make_conn_mock()
         mock_cursor.execute.side_effect = RuntimeError("err")
-        mock_cursor.__enter__ = MagicMock(return_value=mock_cursor)
-        mock_cursor.__exit__ = MagicMock(return_value=False)
-        mock_conn.cursor.return_value = mock_cursor
-        mock_pool.getconn.return_value = mock_conn
+        mock_pool.connection.return_value = mock_conn
 
         with pytest.raises(RuntimeError):
             adapter.query_one("BAD")
 
-        mock_pool.putconn.assert_called_once_with(mock_conn)
+        mock_conn.__exit__.assert_called_once()
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -327,7 +289,7 @@ class TestClose:
         adapter, mock_pool = _make_adapter()
         adapter.close()
 
-        mock_pool.closeall.assert_called_once()
+        mock_pool.close.assert_called_once()
         assert adapter._pool is None
 
     def test_close_noop_when_already_none(self):

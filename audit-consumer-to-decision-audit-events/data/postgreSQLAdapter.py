@@ -19,7 +19,7 @@ Usage:
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 
-from psycopg2 import pool as pg_pool
+from psycopg_pool import ConnectionPool
 
 logger = logging.getLogger(__name__)
 
@@ -49,22 +49,25 @@ class PostgreSQLAdapter:
     ) -> None:
         pg_cfg = self._load_config(config_override)
 
-        pool_kwargs: Dict[str, Any] = dict(
-            minconn=pg_cfg.get("minConnections", 1),
-            maxconn=pg_cfg.get("maxConnections", 5),
-            host=pg_cfg.get("host", "127.0.0.1"),
-            port=pg_cfg.get("port", 5433),
-            dbname=pg_cfg.get("database", "audit_events"),
-            user=pg_cfg.get("user", "audit"),
-            password=pg_cfg.get("password", "password"),
-        )
-
+        host = pg_cfg.get("host", "127.0.0.1")
+        port = pg_cfg.get("port", 5433)
+        dbname = pg_cfg.get("database", "audit_events")
+        user = pg_cfg.get("user", "audit")
+        password = pg_cfg.get("password", "password")
         schema = pg_cfg.get("schema", "secgov_audit")
-        if schema:
-            pool_kwargs["options"] = f'-c search_path={schema}'
 
-        self._pool: Optional[pg_pool.SimpleConnectionPool] = pg_pool.SimpleConnectionPool(
-            **pool_kwargs
+        conninfo = (
+            f"host={host} port={port} dbname={dbname} "
+            f"user={user} password={password}"
+        )
+        if schema:
+            conninfo += f" options='-c search_path={schema}'"
+
+        self._pool: Optional[ConnectionPool] = ConnectionPool(
+            conninfo,
+            min_size=pg_cfg.get("minConnections", 1),
+            max_size=pg_cfg.get("maxConnections", 5),
+            open=True,
         )
         logger.info(
             "PostgreSQL adapter initialised — host=%s:%s db=%s schema=%s",
@@ -88,18 +91,10 @@ class PostgreSQLAdapter:
         Automatically commits on success and rolls back on failure.
         """
         self._ensure_pool()
-        conn = self._pool.getconn()
-        try:
+        with self._pool.connection() as conn:
             with conn.cursor() as cur:
                 cur.execute(sql, params)
-                rowcount = cur.rowcount
-            conn.commit()
-            return rowcount
-        except Exception:
-            conn.rollback()
-            raise
-        finally:
-            self._pool.putconn(conn)
+                return cur.rowcount
 
     def query(
         self,
@@ -112,13 +107,10 @@ class PostgreSQLAdapter:
         Returns a list of tuples (empty list if no rows match).
         """
         self._ensure_pool()
-        conn = self._pool.getconn()
-        try:
+        with self._pool.connection() as conn:
             with conn.cursor() as cur:
                 cur.execute(sql, params)
                 return cur.fetchall()
-        finally:
-            self._pool.putconn(conn)
 
     def query_one(
         self,
@@ -129,18 +121,15 @@ class PostgreSQLAdapter:
         Execute a read statement and return a single row (or ``None``).
         """
         self._ensure_pool()
-        conn = self._pool.getconn()
-        try:
+        with self._pool.connection() as conn:
             with conn.cursor() as cur:
                 cur.execute(sql, params)
                 return cur.fetchone()
-        finally:
-            self._pool.putconn(conn)
 
     def close(self) -> None:
         """Close all connections in the pool."""
         if self._pool is not None:
-            self._pool.closeall()
+            self._pool.close()
             self._pool = None
             logger.info("PostgreSQL adapter closed.")
 
