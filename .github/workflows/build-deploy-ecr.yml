@@ -1,0 +1,154 @@
+# =============================================================================
+# GitHub Actions Workflow using Reusable Workflow
+# =============================================================================
+# This workflow uses the reusable app-build-deploy workflow from 
+# 312826_ci-cd for building and deploying the application.
+#
+# This is a simpler alternative to build-deploy.yml that delegates
+# the build and deploy logic to the centralized reusable workflow.
+#
+# Prerequisites:
+# 1. GitHub Environments must be configured (devops11, dev01, etc.)
+# 2. Environment variables: AWS_ACCOUNT_ID, AWS_REGION
+# 3. IAM role must allow this repository (312826_sre-sec-and-gov-control-plane-audit-consumer)
+# =============================================================================
+
+name: Build and Deploy ECR
+
+on:
+  # push:
+  #   branches:
+  #     - main
+  #     - dev
+  #   paths:
+  #     - 'python-fastapi/**'
+  #     - '!**.md'
+  #     - '!docs/**'
+  #   tags:
+  #     - 'v*'
+  
+  # pull_request:
+  #   branches:
+  #     - dev
+  #   paths:
+  #     - 'python-fastapi/**'
+  #     - '!**.md'
+  #     - '!docs/**'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment for deployment'
+        required: true
+        type: choice
+        options:
+          - devops11
+          - devops15
+          - dev01
+          - demo01
+          - uat01
+        default: 'devops11'
+      
+      deploy:
+        description: 'Deploy to Kubernetes after build'
+        required: false
+        type: boolean
+        default: false
+      
+      dry-run:
+        description: 'Dry-run deployment (preview only)'
+        required: false
+        type: boolean
+        default: false
+
+# =============================================================================
+# Required Permissions for GITHUB_TOKEN
+# =============================================================================
+permissions:
+  contents: write
+  id-token: write
+  actions: read
+  security-events: write
+
+jobs:
+  # ============================================
+  # JOB: BUILD AND DEPLOY (Reusable Workflow)
+  # ============================================
+  # This job invokes the centralized app-build-deploy reusable workflow
+  # from the Infrastructure repository. The workflow handles:
+  #   1. Python test & lint
+  #   2. Docker image build & push to ECR
+  # ===========================================
+
+  # ============================================
+  # JOB: BUILD & DEPLOY — Audit Consumer Domain Event Router
+  # ============================================
+  # Headless Kafka consumer that routes domain events.
+  # ECR repository creation is handled by py-k8s-build-deploy.yml internally.
+  # ============================================
+  build-audit-consumer-domain-event-router:
+    name: Build — Domain Event Router
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@v1.0.0
+    with:
+      working-directory: audit-consumer-domain-event-router
+      environment: ${{ inputs.environment }}
+      python-version: '3.11'
+      install-method: requirements
+      requirements-file: ../docker/audit-consumer-domain-event-router/requirements.txt
+      lint-paths: 'app data service'
+      coverage-threshold: '80'
+      ecr-repository: 'sre-devops/audit-consumer-domain-event-router'
+      dockerfile: ../docker/audit-consumer-domain-event-router/Dockerfile
+      docker-context: '.'
+      image-tag: ${{ github.sha }}
+      deploy: false
+    # secrets: inherit
+
+  # ============================================
+  # JOB: BUILD — Audit Consumer To Audit Events
+  # ============================================
+  # Headless Kafka consumer that persists audit events.
+  # Build-only (no K8s deployment) — liveness relies on process status.
+  # ECR repository creation is handled by py-k8s-build-deploy.yml internally.
+  # ============================================
+  build-audit-consumer-to-audit-events:
+    name: Build — Audit Events Persister
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@v1.0.0
+    with:
+      working-directory: audit-consumer-to-audit-events
+      environment: ${{ inputs.environment }}
+      python-version: '3.11'
+      install-method: requirements
+      requirements-file: ../docker/audit-consumer-to-audit-events/requirements.txt
+      lint-paths: 'app data service'
+      coverage-threshold: '80'
+      ecr-repository: 'sre-devops/audit-consumer-to-audit-events'
+      dockerfile: ../docker/audit-consumer-to-audit-events/Dockerfile
+      docker-context: '.'
+      image-tag: ${{ github.sha }}
+      deploy: false
+    # secrets: inherit
+
+  # ============================================
+  # JOB: BUILD — Audit Consumer To Decision Audit Events
+  # ============================================
+  # Headless Kafka consumer that persists decision audit events.
+  # Build-only (no K8s deployment) — liveness relies on process status.
+  # ECR repository creation is handled by py-k8s-build-deploy.yml internally.
+  # ============================================
+  build-audit-consumer-to-decision-audit-events:
+    name: Build — Decision Audit Events Persister
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@v1.0.0
+    with:
+      working-directory: audit-consumer-to-decision-audit-events
+      environment: ${{ inputs.environment }}
+      python-version: '3.11'
+      install-method: requirements
+      requirements-file: ../docker/audit-consumer-to-decision-audit-events/requirements.txt
+      lint-paths: 'app data service'
+      coverage-threshold: '80'
+      ecr-repository: 'sre-devops/audit-consumer-to-decision-audit-events'
+      dockerfile: ../docker/audit-consumer-to-decision-audit-events/Dockerfile
+      docker-context: '.'
+      image-tag: ${{ github.sha }}
+      deploy: false
+    # secrets: inherit

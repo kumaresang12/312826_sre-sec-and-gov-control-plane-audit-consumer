@@ -1,0 +1,2 @@
+# Runtime dependencies
+confluent-kafka==2.6.0

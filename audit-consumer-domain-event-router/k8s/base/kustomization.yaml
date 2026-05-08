@@ -1,0 +1,83 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - deployment.yaml
+
+configMapGenerator:
+  - name: router-config
+    literals:
+      - routing_table={"decision-service":"secgov.decision.audit.events"}
+
+commonLabels:
+  app: audit-consumer-domain-event-router
+  consumer-type: router
+
+patches:
+  - patch: |-
+      - op: replace
+        path: /metadata/name
+        value: audit-consumer-domain-event-router
+      - op: replace
+        path: /metadata/namespace
+        value: audit-domain-event-router
+      - op: replace
+        path: /spec/selector/matchLabels/app
+        value: audit-consumer-domain-event-router
+      - op: replace
+        path: /spec/template/metadata/labels/app
+        value: audit-consumer-domain-event-router
+      - op: replace
+        path: /spec/template/spec/containers/0/name
+        value: audit-consumer-domain-event-router
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: audit-consumer-domain-event-router
+    target:
+      kind: Deployment
+      name: audit-consumer-domain-event-router
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: ${REPLICAS}
+    target:
+      kind: Deployment
+      name: audit-consumer-domain-event-router
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: audit-consumer-domain-event-router
+      spec:
+        template:
+          spec:
+            containers:
+              - name: audit-consumer-domain-event-router
+                env:
+                  - name: LOG_LEVEL
+                    value: "${LOG_LEVEL}"
+                  - name: KAFKA_SECURITY_PROTOCOL
+                    value: "${KAFKA_SECURITY_PROTOCOL}"
+                  - name: KAFKA_BOOTSTRAP_SERVERS
+                    value: "${KAFKA_BOOTSTRAP_SERVERS}"
+                  - name: KAFKA_SASL_USERNAME
+                    value: "${KAFKA_SASL_USERNAME}"
+                  - name: KAFKA_SASL_PASSWORD
+                    value: "${KAFKA_SASL_PASSWORD}"
+                  - name: KAFKA_SSL_CA_LOCATION
+                    value: "${KAFKA_SSL_CA_LOCATION}"
+                  - name: ROUTER_ROUTING_TABLE
+                    valueFrom:
+                      configMapKeyRef:
+                        name: router-config
+                        key: routing_table
+                resources:
+                  requests:
+                    memory: "${MEMORY_REQUEST}"
+                    cpu: "${CPU_REQUEST}"
+                  limits:
+                    memory: "${MEMORY_LIMIT}"
+                    cpu: "${CPU_LIMIT}"
+    target:
+      kind: Deployment
+      name: audit-consumer-domain-event-router
