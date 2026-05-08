@@ -9,6 +9,9 @@ configMapGenerator:
     literals:
       - routing_table={"decision-service":"secgov.decision.audit.events"}
 
+generatorOptions:
+  disableNameSuffixHash: true
+
 commonLabels:
   app: audit-consumer-domain-event-router
   consumer-type: router
