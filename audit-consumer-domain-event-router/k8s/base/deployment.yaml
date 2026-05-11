@@ -16,10 +16,12 @@ spec:
   selector:
     matchLabels:
       app: audit-consumer-domain-event-router
+      consumer-type: router
   template:
     metadata:
       labels:
         app: audit-consumer-domain-event-router
+        consumer-type: router
         version: v1
     spec:
       containers:
@@ -30,7 +32,7 @@ spec:
             - name: PYTHONUNBUFFERED
               value: "1"
             - name: LOG_LEVEL
-              value: "INFO"
+              value: "${LOG_LEVEL}"
             - name: KAFKA_CONSUMER_TOPIC
               value: secgov.audit.events
             - name: KAFKA_CONSUMER_GROUP_ID
@@ -45,10 +47,13 @@ spec:
               value: PLAIN
             - name: KAFKA_SSL_CA_LOCATION
               value: /etc/ssl/certs/ca-certificates.crt
+          envFrom:
+            - configMapRef:
+                name: router-config
           resources:
             requests:
               memory: "256Mi"
-              cpu: "250m"
+              cpu: "100m"
             limits:
               memory: "512Mi"
               cpu: "500m"

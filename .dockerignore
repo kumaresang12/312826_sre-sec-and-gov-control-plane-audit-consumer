@@ -18,7 +18,6 @@ htmlcov/
 .coverage.*
 *.cover
 .hypothesis/
-tests/
 
 # IDE
 .vscode/
@@ -29,19 +28,13 @@ tests/
 
 # OS
 .DS_Store
-Thumbs.db
 
 # Git
 .git/
 .gitignore
 
-# Documentation
+# CI/CD
+.github/
+
+# Docs
 *.md
-
-# Local development
-local_main.py
-
-# Build artifacts
-build/
-dist/
-*.egg-info/

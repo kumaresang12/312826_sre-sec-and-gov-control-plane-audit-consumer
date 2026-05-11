@@ -30,7 +30,7 @@ spec:
             - name: PYTHONUNBUFFERED
               value: "1"
             - name: LOG_LEVEL
-              value: "INFO"
+              value: "${LOG_LEVEL}"
             - name: KAFKA_CONSUMER_TOPIC
               value: secgov.audit.events
             - name: KAFKA_CONSUMER_GROUP_ID
@@ -52,7 +52,7 @@ spec:
           resources:
             requests:
               memory: "256Mi"
-              cpu: "250m"
+              cpu: "100m"
             limits:
               memory: "512Mi"
               cpu: "500m"

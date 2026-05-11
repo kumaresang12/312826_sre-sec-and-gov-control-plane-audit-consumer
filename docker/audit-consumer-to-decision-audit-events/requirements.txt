@@ -1,18 +1,4 @@
-# Consumer-specific dependencies
+# Runtime dependencies
 confluent-kafka>=2.14.0
 psycopg[binary]>=3.2.10
 psycopg-pool>=3.2.3
-
-# Shared module dependencies (app/, data/, middleware/, service/)
-fastapi==0.136.1
-uvicorn==0.34.2
-pydantic==2.12.0
-PyJWT==2.8.0
-cryptography==44.0.0
-requests==2.31.0
-python-multipart==0.0.6
-
-# Testing dependencies
-pytest-mock==3.12.0
-pytest-asyncio==0.24.0
-httpx==0.25.2
