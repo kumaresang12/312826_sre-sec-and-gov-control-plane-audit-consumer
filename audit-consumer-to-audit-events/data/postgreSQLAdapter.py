@@ -19,6 +19,7 @@ Usage:
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 
+from psycopg.conninfo import make_conninfo
 from psycopg_pool import ConnectionPool
 
 logger = logging.getLogger(__name__)
@@ -30,7 +31,7 @@ class PostgreSQLAdapterError(Exception):
 
 class PostgreSQLAdapter:
     """
-    Generic PostgreSQL adapter backed by a ``SimpleConnectionPool``.
+    Generic PostgreSQL adapter backed by a ``ConnectionPool``.
 
     Configurable properties (via config dict):
         - ``host``             — database hostname (default ``127.0.0.1``)
@@ -56,12 +57,14 @@ class PostgreSQLAdapter:
         password = pg_cfg.get("password", "password")
         schema = pg_cfg.get("schema", "secgov_audit")
 
-        conninfo = (
-            f"host={host} port={port} dbname={dbname} "
-            f"user={user} password={password}"
+        conninfo = make_conninfo(
+            host=host,
+            port=port,
+            dbname=dbname,
+            user=user,
+            password=password,
+            **(dict(options=f"-c search_path={schema}") if schema else {}),
         )
-        if schema:
-            conninfo += f" options='-c search_path={schema}'"
 
         self._pool: Optional[ConnectionPool] = ConnectionPool(
             conninfo,
