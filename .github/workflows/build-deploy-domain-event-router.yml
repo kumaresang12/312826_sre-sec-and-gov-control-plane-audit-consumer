@@ -210,12 +210,12 @@ jobs:
         KAFKA_SASL_PASSWORD=/riai/secgov/kafka/sasl_password
         KAFKA_SECURITY_PROTOCOL=/riai/kafka/security_protocol
         KAFKA_SSL_CA_LOCATION=/riai/kafka/ssl_ca_location
-        CPU_REQUEST=/riai/secgov/audit_consumer/requests_cpu
-        CPU_LIMIT=/riai/secgov/audit_consumer/limits_cpu
-        MEMORY_REQUEST=/riai/secgov/audit_consumer/requests_memory
-        MEMORY_LIMIT=/riai/secgov/audit_consumer/limits_memory
-        REPLICAS=/riai/secgov/audit_consumer/replicas
-        LOG_LEVEL=/riai/secgov/audit_consumer/log_level
+        CPU_REQUEST=/riai/secgov/consumer/requests_cpu
+        CPU_LIMIT=/riai/secgov/consumer/limits_cpu
+        MEMORY_REQUEST=/riai/secgov/consumer/requests_memory
+        MEMORY_LIMIT=/riai/secgov/consumer/limits_memory
+        REPLICAS=/riai/secgov/consumer/replicas
+        LOG_LEVEL=/riai/secgov/consumer/log_level
  
       # Dry-run mode - preview deployment without making actual changes
       # Useful for validating manifests and seeing what would be deployed
