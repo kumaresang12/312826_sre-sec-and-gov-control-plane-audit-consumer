@@ -208,7 +208,8 @@ jobs:
         KAFKA_BOOTSTRAP_SERVERS=/riai/kafka/bootstrap_servers
         KAFKA_SASL_USERNAME=/riai/secgov/kafka/sasl_username
         KAFKA_SASL_PASSWORD=/riai/secgov/kafka/sasl_password
-        KAFKA_SECURITY_PROTOCOL=/riai/kafka/security_protocol
+        KAFKA_SECURITY_PROTOCOL=/riai/secgov/kafka/security_protocol
+        KAFKA_SASL_MECHANISM=/riai/secgov/kafka/sasl_mechanism
         KAFKA_SSL_CA_LOCATION=/riai/kafka/ssl_ca_location
         CPU_REQUEST=/riai/secgov/consumer/requests_cpu
         CPU_LIMIT=/riai/secgov/consumer/limits_cpu
