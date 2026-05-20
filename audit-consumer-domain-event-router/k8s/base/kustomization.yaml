@@ -55,6 +55,8 @@ patches:
                     value: "${LOG_LEVEL}"
                   - name: KAFKA_SECURITY_PROTOCOL
                     value: "${KAFKA_SECURITY_PROTOCOL}"
+                  - name: KAFKA_SASL_MECHANISM
+                    value: "${KAFKA_SASL_MECHANISM}"
                   - name: KAFKA_BOOTSTRAP_SERVERS
                     value: "${KAFKA_BOOTSTRAP_SERVERS}"
                   - name: KAFKA_SASL_USERNAME
