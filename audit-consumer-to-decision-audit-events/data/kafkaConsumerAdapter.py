@@ -207,13 +207,13 @@ class KafkaConsumerAdapter:
         security = kafka_cfg.get("security", {})
         # Strip and normalise to guard against trailing whitespace / newlines
         # that AWS SSM parameters frequently carry when fetched by the pipeline.
-        protocol = str(security.get("protocol", "PLAINTEXT")).strip().upper()
+        protocol = str(security.get("protocol", "PLAINTEXT"))
         conf["security.protocol"] = protocol
 
         if protocol in ("SASL_PLAINTEXT", "SASL_SSL"):
-            conf["sasl.mechanism"] = str(security.get("saslMechanism", "PLAIN")).strip().upper()
-            username = str(security.get("saslUsername", "")).strip()
-            password = str(security.get("saslPassword", "")).strip()
+            conf["sasl.mechanism"] = str(security.get("saslMechanism", "PLAIN"))
+            username = str(security.get("saslUsername", ""))
+            password = str(security.get("saslPassword", ""))
             if username:
                 conf["sasl.username"] = username
             if password:
