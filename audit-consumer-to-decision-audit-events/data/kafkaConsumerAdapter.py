@@ -218,6 +218,9 @@ class KafkaConsumerAdapter:
                 conf["sasl.username"] = username
             if password:
                 conf["sasl.password"] = password
+                logger.debug("SASL password length: %d chars", len(password))
+            else:
+                logger.warning("SASL password is empty or not set")
 
         if protocol in ("SSL", "SASL_SSL"):
             if security.get("sslCaLocation"):
