@@ -157,9 +157,9 @@ jobs:
       # Use repo root because Dockerfile COPY paths reference top-level folders.
       docker-context: '..'
 
-      # Primary image tag - using git commit SHA for traceability
-      # This ensures every build has a unique, immutable tag
-      image-tag: ${{ github.sha }}
+      # Primary image tag - commit SHA + run ID ensures a unique tag on every pipeline
+      # run (including re-runs of the same commit), so Kubernetes always triggers a rollout.
+      image-tag: ${{ github.sha }}-${{ github.run_id }}
 
       # ─────────────────────────────────────────────────────────────────────────
       # KUBERNETES DEPLOYMENT CONFIGURATION

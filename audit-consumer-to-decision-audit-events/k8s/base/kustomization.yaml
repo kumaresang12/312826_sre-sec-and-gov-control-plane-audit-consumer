@@ -45,6 +45,10 @@ patches:
         name: audit-consumer-to-decision-audit-events
       spec:
         template:
+          metadata:
+            annotations:
+              github.actions/run-id: "${GITHUB_RUN_ID}"
+              github.actions/run-attempt: "${GITHUB_RUN_ATTEMPT}"
           spec:
             containers:
               - name: audit-consumer-to-decision-audit-events
