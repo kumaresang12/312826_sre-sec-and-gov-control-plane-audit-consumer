@@ -155,10 +155,14 @@ class KafkaConsumerAdapter:
         self._consumer = ConfluentConsumer(consumer_conf)
 
         logger.info(
-            "Kafka consumer initialised — servers=%s, group=%s, topic=%s",
+            "Kafka consumer initialised — servers=%s, group=%s, topic=%s, "
+            "protocol=%s, mechanism=%s, sasl_username=%s",
             kafka_cfg.get("bootstrapServers"),
             self._consumer_group,
             self._topic,
+            consumer_conf.get("security.protocol", "PLAINTEXT"),
+            consumer_conf.get("sasl.mechanism", "N/A"),
+            consumer_conf.get("sasl.username", "(none)"),
         )
 
     @staticmethod
