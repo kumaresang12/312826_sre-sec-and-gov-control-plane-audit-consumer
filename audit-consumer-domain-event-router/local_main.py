@@ -30,7 +30,7 @@ os.environ.setdefault("KAFKA_PRODUCER_COMPRESSION_TYPE", "snappy")
 
 # ── Kafka SASL authentication ───────────────────────────────────────────────
 os.environ.setdefault("KAFKA_SECURITY_PROTOCOL", "SASL_PLAINTEXT")
-os.environ.setdefault("KAFKA_SASL_MECHANISM", "PLAIN")
+os.environ.setdefault("KAFKA_SASL_MECHANISM", "SCRAM-SHA-512")
 os.environ.setdefault("KAFKA_SASL_USERNAME", "admin")
 os.environ.setdefault("KAFKA_SASL_PASSWORD", "admin-secret")
 

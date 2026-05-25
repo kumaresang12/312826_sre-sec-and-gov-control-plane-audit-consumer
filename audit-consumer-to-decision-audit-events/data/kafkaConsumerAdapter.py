@@ -211,17 +211,24 @@ class KafkaConsumerAdapter:
         conf["security.protocol"] = protocol
 
         if protocol in ("SASL_PLAINTEXT", "SASL_SSL"):
-            conf["sasl.mechanism"] = str(security.get("saslMechanism", "PLAIN"))
-            username = str(security.get("saslUsername", ""))
-            password = str(security.get("saslPassword", ""))
-            if username:
-                conf["sasl.username"] = username
-            if password:
-                conf["sasl.password"] = password
-                logger.debug("SASL password length: %d chars, first 10 chars: %s", 
-                             len(password), password[:10])
+            # If JAAS config is provided, use it directly (preferred method)
+            jaas_config = str(security.get("saslJaasConfig", "")).strip()
+            if jaas_config:
+                conf["sasl.jaas.config"] = jaas_config
+                logger.info("Using JAAS configuration for SASL authentication")
             else:
-                logger.warning("SASL password is empty or not set")
+                # Fallback to individual SASL properties
+                conf["sasl.mechanism"] = str(security.get("saslMechanism", "PLAIN"))
+                username = str(security.get("saslUsername", ""))
+                password = str(security.get("saslPassword", ""))
+                if username:
+                    conf["sasl.username"] = username
+                if password:
+                    conf["sasl.password"] = password
+                    logger.debug("SASL password length: %d chars, first 10 chars: %s", 
+                                 len(password), password[:10])
+                else:
+                    logger.warning("SASL password is empty or not set")
 
         if protocol in ("SSL", "SASL_SSL"):
             if security.get("sslCaLocation"):

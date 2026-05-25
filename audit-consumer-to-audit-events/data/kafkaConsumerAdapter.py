@@ -201,15 +201,22 @@ class KafkaConsumerAdapter:
 
         # ── SASL / SSL authentication ────────────────────────────────────
         security = kafka_cfg.get("security", {})
-        protocol = security.get("protocol", "PLAINTEXT")
+        protocol = str(security.get("protocol", "PLAINTEXT")).strip()
         conf["security.protocol"] = protocol
 
         if protocol in ("SASL_PLAINTEXT", "SASL_SSL"):
-            conf["sasl.mechanism"] = security.get("saslMechanism", "PLAIN")
-            if security.get("saslUsername"):
-                conf["sasl.username"] = security["saslUsername"]
-            if security.get("saslPassword"):
-                conf["sasl.password"] = security["saslPassword"]
+            # If JAAS config is provided, use it directly (preferred method)
+            jaas_config = str(security.get("saslJaasConfig", "")).strip()
+            if jaas_config:
+                conf["sasl.jaas.config"] = jaas_config
+                logger.info("Using JAAS configuration for SASL authentication")
+            else:
+                # Fallback to individual SASL properties
+                conf["sasl.mechanism"] = security.get("saslMechanism", "PLAIN")
+                if security.get("saslUsername"):
+                    conf["sasl.username"] = security["saslUsername"]
+                if security.get("saslPassword"):
+                    conf["sasl.password"] = security["saslPassword"]
 
         if protocol in ("SSL", "SASL_SSL"):
             if security.get("sslCaLocation"):

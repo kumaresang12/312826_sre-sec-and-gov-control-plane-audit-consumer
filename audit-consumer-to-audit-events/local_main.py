@@ -25,7 +25,7 @@ os.environ.setdefault("KAFKA_CONSUMER_ENABLE_AUTO_COMMIT", "false")
 
 # ── Kafka SASL authentication ───────────────────────────────────────────────
 os.environ.setdefault("KAFKA_SECURITY_PROTOCOL", "SASL_PLAINTEXT")
-os.environ.setdefault("KAFKA_SASL_MECHANISM", "PLAIN")
+os.environ.setdefault("KAFKA_SASL_MECHANISM", "SCRAM-SHA-512")
 os.environ.setdefault("KAFKA_SASL_USERNAME", "admin")
 os.environ.setdefault("KAFKA_SASL_PASSWORD", "admin-secret")
 

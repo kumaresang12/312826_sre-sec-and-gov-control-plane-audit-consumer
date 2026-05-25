@@ -25,6 +25,7 @@ CONFIG = {
             "saslMechanism": os.getenv("KAFKA_SASL_MECHANISM", "PLAIN"),
             "saslUsername": os.getenv("KAFKA_SASL_USERNAME", ""),
             "saslPassword": os.getenv("KAFKA_SASL_PASSWORD", ""),
+            "saslJaasConfig": os.getenv("KAFKA_SASL_JAAS_CONFIG", ""),
             "sslCaLocation": os.getenv("KAFKA_SSL_CA_LOCATION", ""),
             "sslCertificateLocation": os.getenv("KAFKA_SSL_CERTIFICATE_LOCATION", ""),
             "sslKeyLocation": os.getenv("KAFKA_SSL_KEY_LOCATION", ""),

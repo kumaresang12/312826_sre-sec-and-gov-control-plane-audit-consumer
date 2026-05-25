@@ -209,6 +209,7 @@ jobs:
         KAFKA_SASL_PASSWORD=/riai/secgov/kafka/sasl_password
         KAFKA_SECURITY_PROTOCOL=/riai/secgov/kafka/security_protocol
         KAFKA_SASL_MECHANISM=/riai/secgov/kafka/sasl_mechanism
+        KAFKA_SASL_JAAS_CONFIG=/riai/secgov/kafka/sasl_jaas_config
         KAFKA_SSL_CA_LOCATION=/riai/kafka/ssl_ca_location
         POSTGRES_HOST=/riai/audit/database_host
         POSTGRES_PORT=/riai/audit/database_port

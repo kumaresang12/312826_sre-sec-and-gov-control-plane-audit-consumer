@@ -77,7 +77,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate Environment Exists
-        uses: Accenture-NEU/312826_ci-cd/.github/actions/validate-environment@v1.0.0
+        uses: Accenture-NEU/312826_ci-cd/.github/actions/validate-environment@dev
         with:
           environment: ${{ inputs.environment }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -105,7 +105,7 @@ jobs:
   # ============================================
   build-and-deploy:
     name: Build & Deploy - Decision Audit Events
-    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@v1.0.0
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
     needs: validate-environment
     with:
 
@@ -209,6 +209,7 @@ jobs:
         KAFKA_SASL_PASSWORD=/riai/secgov/kafka/sasl_password
         KAFKA_SECURITY_PROTOCOL=/riai/secgov/kafka/security_protocol
         KAFKA_SASL_MECHANISM=/riai/secgov/kafka/sasl_mechanism
+        KAFKA_SASL_JAAS_CONFIG=/riai/secgov/kafka/sasl_jaas_config
         KAFKA_SSL_CA_LOCATION=/riai/kafka/ssl_ca_location
         POSTGRES_HOST=/riai/audit/database_host
         POSTGRES_PORT=/riai/audit/database_port
