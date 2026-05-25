@@ -62,7 +62,8 @@ patches:
                   - name: KAFKA_SASL_PASSWORD
                     value: "${KAFKA_SASL_PASSWORD}"
                   - name: KAFKA_SASL_JAAS_CONFIG
-                    value: "${KAFKA_SASL_JAAS_CONFIG}"
+                    value: |-
+                      ${KAFKA_SASL_JAAS_CONFIG}
                   - name: KAFKA_SSL_CA_LOCATION
                     value: "${KAFKA_SSL_CA_LOCATION}"
                   - name: POSTGRES_HOST
