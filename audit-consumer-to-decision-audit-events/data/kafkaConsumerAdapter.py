@@ -203,7 +203,7 @@ class KafkaConsumerAdapter:
             "heartbeat.interval.ms": c.get("heartbeatIntervalMs", 3000),
         }
 
-        # ── SASL / SSL authentication ────────────────────────────────────
+        # ── SASL / SSL authentication ──────────────────────────────────── 
         security = kafka_cfg.get("security", {})
         # Strip and normalise to guard against trailing whitespace / newlines
         # that AWS SSM parameters frequently carry when fetched by the pipeline.
