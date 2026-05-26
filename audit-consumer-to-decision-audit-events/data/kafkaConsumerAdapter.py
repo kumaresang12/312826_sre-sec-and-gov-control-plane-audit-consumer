@@ -209,11 +209,17 @@ class KafkaConsumerAdapter:
         conf["security.protocol"] = protocol
 
         if protocol in ("SASL_PLAINTEXT", "SASL_SSL"):
-            conf["sasl.mechanism"] = security.get("saslMechanism", "PLAIN")
-            if security.get("saslUsername"):
-                conf["sasl.username"] = security["saslUsername"]
-            if security.get("saslPassword"):
-                conf["sasl.password"] = security["saslPassword"]
+            conf["sasl.mechanism"] = security.get("saslMechanism", "SCRAM-SHA-512")
+
+            # If the combined JAAS string is present, use it exclusively
+            if security.get("saslJaasConfig"):
+                conf["sasl.jaas.config"] = security["saslJaasConfig"]
+            else:
+                # Fallback to split variables
+                if security.get("saslUsername"):
+                    conf["sasl.username"] = security["saslUsername"]
+                if security.get("saslPassword"):
+                    conf["sasl.password"] = security["saslPassword"]
 
         if protocol in ("SSL", "SASL_SSL"):
             if security.get("sslCaLocation"):
