@@ -44,10 +44,7 @@ spec:
             - name: KAFKA_SASL_MECHANISM
               value: PLAIN
             - name: KAFKA_SASL_JAAS_CONFIG
-              valueFrom:
-                secretKeyRef:
-                  name: secgov-app
-                  key: sasl.jaas.config
+              value: ""
             - name: KAFKA_SSL_CA_LOCATION
               value: /etc/ssl/certs/ca-certificates.crt
             - name: POSTGRES_PORT
