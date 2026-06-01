@@ -32,13 +32,6 @@ patches:
       kind: Deployment
       name: audit-consumer-to-decision-audit-events
   - patch: |-
-      - op: replace
-        path: /spec/replicas
-        value: "${REPLICAS}"
-    target:
-      kind: Deployment
-      name: audit-consumer-to-decision-audit-events
-  - patch: |-
       apiVersion: apps/v1
       kind: Deployment
       metadata:
