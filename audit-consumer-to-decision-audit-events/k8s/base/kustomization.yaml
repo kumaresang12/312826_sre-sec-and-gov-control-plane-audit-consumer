@@ -34,7 +34,7 @@ patches:
   - patch: |-
       - op: replace
         path: /spec/replicas
-        value: ${REPLICAS}
+        value: "${REPLICAS}"
     target:
       kind: Deployment
       name: audit-consumer-to-decision-audit-events
