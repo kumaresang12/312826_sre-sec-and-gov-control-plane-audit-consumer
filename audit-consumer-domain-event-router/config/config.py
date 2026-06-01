@@ -32,9 +32,9 @@ CONFIG = {
             "flushTimeoutSeconds": float(os.getenv("KAFKA_PRODUCER_FLUSH_TIMEOUT_SECONDS", "10.0")),
         },
         "security": {
-            "protocol": os.getenv("KAFKA_SECURITY_PROTOCOL", "PLAINTEXT"),
-            "saslMechanism": os.getenv("KAFKA_SASL_MECHANISM", "PLAIN"),
-            "saslUsername": os.getenv("KAFKA_SASL_USERNAME", ""),
+            "protocol": os.getenv("KAFKA_SECURITY_PROTOCOL", "SASL_PLAINTEXT"),
+            "saslMechanism": os.getenv("KAFKA_SASL_MECHANISM", "SCRAM-SHA-512"),
+            "saslUsername": os.getenv("KAFKA_SASL_USERNAME", "secgov-app"),
             "saslPassword": os.getenv("KAFKA_SASL_PASSWORD", ""),
             "saslJaasConfig": os.getenv("KAFKA_SASL_JAAS_CONFIG", ""),
             "sslCaLocation": os.getenv("KAFKA_SSL_CA_LOCATION", ""),

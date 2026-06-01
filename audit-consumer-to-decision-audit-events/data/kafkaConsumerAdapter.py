@@ -211,15 +211,28 @@ class KafkaConsumerAdapter:
         if protocol in ("SASL_PLAINTEXT", "SASL_SSL"):
             conf["sasl.mechanism"] = security.get("saslMechanism", "SCRAM-SHA-512")
 
-            # If the combined JAAS string is present, use it exclusively
-            if security.get("saslJaasConfig"):
-                conf["sasl.jaas.config"] = security["saslJaasConfig"]
-            else:
-                # Fallback to split variables
-                if security.get("saslUsername"):
-                    conf["sasl.username"] = security["saslUsername"]
-                if security.get("saslPassword"):
-                    conf["sasl.password"] = security["saslPassword"]
+            # confluent-kafka uses librdkafka which does NOT support Java-style
+            # sasl.jaas.config strings. Always use sasl.username / sasl.password.
+            # If only a JAAS config string is available, parse the credentials from it.
+            jaas_config = security.get("saslJaasConfig", "")
+            username = security.get("saslUsername", "")
+            password = security.get("saslPassword", "")
+
+            if not username and jaas_config:
+                import re
+                m = re.search(r'username="([^"]+)"', jaas_config)
+                if m:
+                    username = m.group(1)
+            if not password and jaas_config:
+                import re
+                m = re.search(r'password="([^"]+)"', jaas_config)
+                if m:
+                    password = m.group(1)
+
+            if username:
+                conf["sasl.username"] = username
+            if password:
+                conf["sasl.password"] = password
 
         if protocol in ("SSL", "SASL_SSL"):
             if security.get("sslCaLocation"):
