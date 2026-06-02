@@ -205,34 +205,15 @@ class KafkaConsumerAdapter:
 
         # ── SASL / SSL authentication ────────────────────────────────────
         security = kafka_cfg.get("security", {})
-        protocol = str(security.get("protocol", "PLAINTEXT"))
+        protocol = str(security.get("protocol", "SASL_PLAINTEXT"))
         conf["security.protocol"] = protocol
 
         if protocol in ("SASL_PLAINTEXT", "SASL_SSL"):
             conf["sasl.mechanism"] = security.get("saslMechanism", "SCRAM-SHA-512")
-
-            # confluent-kafka uses librdkafka which does NOT support Java-style
-            # sasl.jaas.config strings. Always use sasl.username / sasl.password.
-            # If only a JAAS config string is available, parse the credentials from it.
-            jaas_config = security.get("saslJaasConfig", "")
-            username = security.get("saslUsername", "")
-            password = security.get("saslPassword", "")
-
-            if not username and jaas_config:
-                import re
-                m = re.search(r'username="([^"]+)"', jaas_config)
-                if m:
-                    username = m.group(1)
-            if not password and jaas_config:
-                import re
-                m = re.search(r'password="([^"]+)"', jaas_config)
-                if m:
-                    password = m.group(1)
-
-            if username:
-                conf["sasl.username"] = username
-            if password:
-                conf["sasl.password"] = password
+            if security.get("saslUsername"):
+                conf["sasl.username"] = security["saslUsername"]
+            if security.get("saslPassword"):
+                conf["sasl.password"] = security["saslPassword"]
 
         if protocol in ("SSL", "SASL_SSL"):
             if security.get("sslCaLocation"):
@@ -244,6 +225,7 @@ class KafkaConsumerAdapter:
             if security.get("sslKeyPassword"):
                 conf["ssl.key.password"] = security["sslKeyPassword"]
 
+        print(f"Kafka consumer configuration: {conf}")
         return conf
 
     @staticmethod
