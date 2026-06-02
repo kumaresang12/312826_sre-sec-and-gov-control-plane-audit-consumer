@@ -4,10 +4,9 @@ kind: Kustomization
 resources:
   - deployment.yaml
 
-labels:
-  - pairs:
-      app: audit-consumer-to-decision-audit-events
-      consumer-type: postgres
+commonLabels:
+  app: audit-consumer-to-decision-audit-events
+  consumer-type: postgres
 
 patches:
   - patch: |-
@@ -29,13 +28,6 @@ patches:
       - op: replace
         path: /spec/template/spec/containers/0/image
         value: audit-consumer-to-decision-audit-events
-    target:
-      kind: Deployment
-      name: audit-consumer-to-decision-audit-events
-  - patch: |-
-      - op: replace
-        path: /spec/replicas
-        value: "${REPLICAS}"
     target:
       kind: Deployment
       name: audit-consumer-to-decision-audit-events
@@ -62,8 +54,6 @@ patches:
                     value: "${KAFKA_SASL_USERNAME}"
                   - name: KAFKA_SASL_PASSWORD
                     value: "${KAFKA_SASL_PASSWORD}"
-                  - name: KAFKA_SASL_JAAS_CONFIG
-                    value: "${KAFKA_SASL_JAAS_CONFIG}"
                   - name: KAFKA_SSL_CA_LOCATION
                     value: "${KAFKA_SSL_CA_LOCATION}"
                   - name: POSTGRES_HOST
