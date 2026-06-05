@@ -42,7 +42,7 @@ spec:
             - name: KAFKA_SECURITY_PROTOCOL
               value: "SASL_PLAINTEXT"
             - name: KAFKA_SASL_MECHANISM
-              value: SCRAM-SHA-512
+              value: "SCRAM-SHA-512"
             - name: KAFKA_SSL_CA_LOCATION
               value: /etc/ssl/certs/ca-certificates.crt
             - name: POSTGRES_PORT
