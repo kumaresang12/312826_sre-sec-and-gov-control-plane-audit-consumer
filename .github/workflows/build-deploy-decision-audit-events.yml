@@ -95,6 +95,64 @@ jobs:
           echo "ENVIRONMENT_TYPE resolved to: $ENV_TYPE"
 
   # ============================================
+  # JOB: SYNC KAFKA CA CERT (cross-namespace)
+  # ============================================
+  # Copies the Strimzi-generated CA cert secret from the kafka namespace
+  # into decision-audit-events so the consumer pod can mount it.
+  # This runs only when deploy=true to avoid unnecessary EKS access on
+  # build-only runs.
+  # ============================================
+  sync-kafka-ca-cert:
+    name: Sync Kafka CA Cert to decision-audit-events
+    runs-on: ubuntu-latest
+    needs: validate-environment
+    if: inputs.deploy == true
+    environment: ${{ inputs.environment || 'devops17' }}
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Derive AWS Account ID
+        id: aws-vars
+        run: |
+          ACCOUNT_NAME_UPPER=$(echo "${{ vars.AWS_ACCOUNT_NAME }}" | tr '[:lower:]' '[:upper:]')
+          echo "account_name_upper=${ACCOUNT_NAME_UPPER}" >> $GITHUB_OUTPUT
+
+      - name: Configure AWS Credentials (OIDC)
+        uses: Accenture-NEU/312826_ci-cd/.github/actions/aws-oidc-auth@v1.0.0
+        with:
+          aws-account-id: ${{ vars[format('AWS_{0}_ACCOUNT_ID', steps.aws-vars.outputs.account_name_upper)] }}
+          aws-region: ${{ vars.AWS_REGION }}
+          environment: ${{ inputs.environment }}
+
+      - name: Setup EKS Access
+        uses: Accenture-NEU/312826_ci-cd/.github/actions/setup-eks-access@v1.0.0
+        with:
+          environment: ${{ inputs.environment }}
+          aws-region: ${{ vars.AWS_REGION }}
+          whitelist-runner-ip: 'true'
+
+      - name: Sync kafka-cluster-cluster-ca-cert to decision-audit-events namespace
+        run: |
+          kubectl create namespace decision-audit-events --dry-run=client -o yaml | kubectl apply -f -
+
+          kubectl get secret kafka-cluster-cluster-ca-cert -n kafka -o json \
+            | jq 'del(.metadata.resourceVersion, .metadata.uid, .metadata.creationTimestamp, .metadata.ownerReferences, .metadata.annotations) | .metadata.namespace = "decision-audit-events"' \
+            | kubectl apply -f -
+
+          echo "CA cert secret synced from kafka -> decision-audit-events"
+
+      - name: Remove Runner IP from EKS Whitelist
+        if: always()
+        uses: Accenture-NEU/312826_ci-cd/.github/actions/eks-ip-whitelist@v1.0.0
+        with:
+          action: remove
+
+  # ============================================
   # JOB: BUILD AND DEPLOY (Reusable Workflow)
   # ============================================
   # This job invokes the centralized app-build-deploy reusable workflow
@@ -106,7 +164,8 @@ jobs:
   build-and-deploy:
     name: Build & Deploy - Decision Audit Events
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-k8s-build-deploy.yml@dev
-    needs: validate-environment
+    needs: [validate-environment, sync-kafka-ca-cert]
+    if: always() && needs.validate-environment.result == 'success' && (needs.sync-kafka-ca-cert.result == 'success' || needs.sync-kafka-ca-cert.result == 'skipped')
     with:
 
       # Working directory where the application source code is located

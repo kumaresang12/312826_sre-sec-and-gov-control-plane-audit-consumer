@@ -40,11 +40,11 @@ spec:
             - name: KAFKA_CONSUMER_ENABLE_AUTO_COMMIT
               value: "false"
             - name: KAFKA_SECURITY_PROTOCOL
-              value: "SASL_PLAINTEXT"
+              value: "SASL_SSL"
             - name: KAFKA_SASL_MECHANISM
               value: "SCRAM-SHA-512"
             - name: KAFKA_SSL_CA_LOCATION
-              value: /etc/ssl/certs/ca-certificates.crt
+              value: /etc/kafka/ssl/ca.crt
             - name: POSTGRES_PORT
               value: "5432"
             - name: POSTGRES_SCHEMA
@@ -56,6 +56,10 @@ spec:
             limits:
               memory: "512Mi"
               cpu: "500m"
+          volumeMounts:
+            - name: kafka-ca-cert
+              mountPath: /etc/kafka/ssl
+              readOnly: true
           livenessProbe:
             exec:
               command:
@@ -66,4 +70,8 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 5
             failureThreshold: 3
+      volumes:
+        - name: kafka-ca-cert
+          secret:
+            secretName: kafka-cluster-cluster-ca-cert
       restartPolicy: Always
