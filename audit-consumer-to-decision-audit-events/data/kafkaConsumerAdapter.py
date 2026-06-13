@@ -225,7 +225,9 @@ class KafkaConsumerAdapter:
             if security.get("sslKeyPassword"):
                 conf["ssl.key.password"] = security["sslKeyPassword"]
 
-        print(f"Kafka consumer configuration: {conf}")
+        # Redact sensitive fields before logging
+        safe_conf = {k: "***" if k in ("sasl.password", "ssl.key.password") else v for k, v in conf.items()}
+        logger.debug("Kafka consumer configuration: %s", safe_conf)
         return conf
 
     @staticmethod

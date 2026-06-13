@@ -22,7 +22,7 @@ CONFIG = {
         },
         "security": {
             "protocol": os.getenv("KAFKA_SECURITY_PROTOCOL", "PLAINTEXT"),
-            "saslMechanism": os.getenv("KAFKA_SASL_MECHANISM", "PLAIN"),
+            "saslMechanism": os.getenv("KAFKA_SASL_MECHANISM", "SCRAM-SHA-512"),
             "saslUsername": os.getenv("KAFKA_SASL_USERNAME", ""),
             "saslPassword": os.getenv("KAFKA_SASL_PASSWORD", ""),
             "saslJaasConfig": os.getenv("KAFKA_SASL_JAAS_CONFIG", ""),
