@@ -126,7 +126,7 @@ jobs:
       - name: Configure AWS Credentials (OIDC)
         uses: Accenture-NEU/312826_ci-cd/.github/actions/aws-oidc-auth@v1.0.0
         with:
-          aws-account-id: ${{ vars[format('AWS_{0}_ACCOUNT_ID', steps.aws-vars.outputs.account_name_upper)] }}
+          aws-account-id: ${{ vars.AWS_ACCOUNT_ID }}
           aws-region: ${{ vars.AWS_REGION }}
           environment: ${{ inputs.environment }}
 
