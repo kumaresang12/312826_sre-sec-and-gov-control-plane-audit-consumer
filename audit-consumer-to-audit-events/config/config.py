@@ -19,6 +19,8 @@ CONFIG = {
             "sessionTimeoutMs": int(os.getenv("KAFKA_CONSUMER_SESSION_TIMEOUT_MS", "45000")),
             "heartbeatIntervalMs": int(os.getenv("KAFKA_CONSUMER_HEARTBEAT_INTERVAL_MS", "3000")),
             "pollTimeoutSeconds": float(os.getenv("KAFKA_CONSUMER_POLL_TIMEOUT_SECONDS", "1.0")),
+            "signalTopicCreate": os.getenv("KAFKA_SIGNAL_CREATE", "opa_create"),
+            "signalTopicUpdate": os.getenv("KAFKA_SIGNAL_UPDATE", "opa_update"),
         },
         "security": {
             "protocol": os.getenv("KAFKA_SECURITY_PROTOCOL", "PLAINTEXT"),
