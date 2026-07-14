@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opa-management
+  namespace: opa-management
+  labels:
+    app: opa-management
+    version: v1
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: opa-management
+  template:
+    metadata:
+      labels:
+        app: opa-management
+        version: v1
+    spec:
+      containers:
+        - name: opa-management
+          image: opa-management
+          imagePullPolicy: Always
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: LOG_LEVEL
+              value: "${LOG_LEVEL}"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "${KAFKA_BOOTSTRAP_SERVERS}"
+            - name: KAFKA_CONSUMER_TOPICS
+              value: "opa_create,opa_update,opa_delete"
+            - name: KAFKA_CONSUMER_GROUP_ID
+              value: opa-management-group
+            - name: KAFKA_CONSUMER_AUTO_OFFSET_RESET
+              value: earliest
+            - name: KAFKA_CONSUMER_ENABLE_AUTO_COMMIT
+              value: "false"
+            - name: KAFKA_CONSUMER_MAX_POLL_INTERVAL_MS
+              value: "300000"
+            - name: KAFKA_CONSUMER_SESSION_TIMEOUT_MS
+              value: "45000"
+            - name: KAFKA_CONSUMER_HEARTBEAT_INTERVAL_MS
+              value: "3000"
+            - name: KAFKA_CONSUMER_POLL_TIMEOUT_SECONDS
+              value: "1.0"
+            - name: KAFKA_SECURITY_PROTOCOL
+              value: "SASL_SSL"
+            - name: KAFKA_SASL_MECHANISM
+              value: PLAIN
+            - name: KAFKA_SASL_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: opa-management-secrets
+                  key: kafka-sasl-username
+            - name: KAFKA_SASL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opa-management-secrets
+                  key: kafka-sasl-password
+            - name: KAFKA_SSL_CA_LOCATION
+              value: /etc/ssl/certs/ca-certificates.crt
+            - name: KAFKA_AUDIT_TOPIC
+              value: secgov.audit.events
+            - name: GITHUB_AUTH_METHOD
+              value: github_app
+            - name: GITHUB_OWNER
+              value: Accenture-NEU
+            - name: GITHUB_REPO
+              value: 312826_OPA
+            - name: GITHUB_TARGET_BRANCH
+              value: main
+            - name: GITHUB_PAT
+              valueFrom:
+                secretKeyRef:
+                  name: opa-management-secrets
+                  key: github-pat
+            - name: GITHUB_APP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: opa-management-secrets
+                  key: github-app-id
+            - name: GITHUB_APP_INSTALLATION_ID
+              valueFrom:
+                secretKeyRef:
+                  name: opa-management-secrets
+                  key: github-app-installation-id
+            - name: GITHUB_APP_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: opa-management-secrets
+                  key: github-app-private-key
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - "pgrep -f python || exit 1"
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+      restartPolicy: Always
