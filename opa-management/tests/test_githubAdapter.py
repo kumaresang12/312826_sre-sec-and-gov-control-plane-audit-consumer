@@ -11,7 +11,7 @@ from data.githubAdapter import GitHubWriteAdapter, GitHubAdapterError
 
 # ── Helper ────────────────────────────────────────────────────────────────────
 
-def _make_adapter(owner="Accenture-NEU", repo="312826_OPA", branch="main"):
+def _make_adapter(owner="Accenture-NEU", repo="312826_OPA_Policies", branch="dev"):
     """Create a GitHubWriteAdapter with githubAuth.auto_auth() mocked."""
     with patch("data.githubAdapter.auto_auth") as mock_auth:
         mock_auth.return_value.get_token.return_value = "ghp_test"
@@ -39,10 +39,7 @@ class TestGetFileSha:
         with patch("data.githubAdapter.Github") as MockGithub:
             mock_repo = MagicMock()
             mock_repo.get_contents.return_value = mock_contents
-            MockGithub.return_value.__enter__ = MagicMock(return_value=MagicMock(
-                get_repo=MagicMock(return_value=mock_repo)
-            ))
-            MockGithub.return_value.__exit__ = MagicMock(return_value=False)
+            MockGithub.return_value.get_repo.return_value = mock_repo
 
             sha = adapter.get_file_sha("path/to/file.json")
 
@@ -54,10 +51,7 @@ class TestGetFileSha:
         with patch("data.githubAdapter.Github") as MockGithub:
             mock_repo = MagicMock()
             mock_repo.get_contents.side_effect = _github_exception(404)
-            MockGithub.return_value.__enter__ = MagicMock(return_value=MagicMock(
-                get_repo=MagicMock(return_value=mock_repo)
-            ))
-            MockGithub.return_value.__exit__ = MagicMock(return_value=False)
+            MockGithub.return_value.get_repo.return_value = mock_repo
 
             sha = adapter.get_file_sha("path/to/missing.json")
 
@@ -69,10 +63,7 @@ class TestGetFileSha:
         with patch("data.githubAdapter.Github") as MockGithub:
             mock_repo = MagicMock()
             mock_repo.get_contents.side_effect = _github_exception(500)
-            MockGithub.return_value.__enter__ = MagicMock(return_value=MagicMock(
-                get_repo=MagicMock(return_value=mock_repo)
-            ))
-            MockGithub.return_value.__exit__ = MagicMock(return_value=False)
+            MockGithub.return_value.get_repo.return_value = mock_repo
 
             with pytest.raises(GitHubAdapterError, match="GitHub HTTP 500"):
                 adapter.get_file_sha("path/to/file.json")
@@ -83,10 +74,7 @@ class TestGetFileSha:
         with patch("data.githubAdapter.Github") as MockGithub:
             mock_repo = MagicMock()
             mock_repo.get_contents.side_effect = ConnectionError("timeout")
-            MockGithub.return_value.__enter__ = MagicMock(return_value=MagicMock(
-                get_repo=MagicMock(return_value=mock_repo)
-            ))
-            MockGithub.return_value.__exit__ = MagicMock(return_value=False)
+            MockGithub.return_value.get_repo.return_value = mock_repo
 
             with pytest.raises(GitHubAdapterError, match="Failed to fetch SHA"):
                 adapter.get_file_sha("path/to/file.json")
@@ -98,20 +86,9 @@ class TestGetFileSha:
 
 class TestCreateOrUpdateFile:
     def _patch_client(self, mock_repo):
-        """Return a context manager patch for Github that yields mock_repo."""
-        from unittest.mock import patch as _patch
-
-        class _Ctx:
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *_):
-                return False
-
-            def get_repo(self, _):
-                return mock_repo
-
-        return _patch("data.githubAdapter.Github", return_value=_Ctx())
+        mock_client = MagicMock()
+        mock_client.get_repo.return_value = mock_repo
+        return patch("data.githubAdapter.Github", return_value=mock_client)
 
     def test_calls_create_file_when_sha_is_none(self):
         adapter = _make_adapter()
@@ -171,19 +148,9 @@ class TestCreateOrUpdateFile:
 
 class TestDeleteFile:
     def _patch_client(self, mock_repo):
-        from unittest.mock import patch as _patch
-
-        class _Ctx:
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *_):
-                return False
-
-            def get_repo(self, _):
-                return mock_repo
-
-        return _patch("data.githubAdapter.Github", return_value=_Ctx())
+        mock_client = MagicMock()
+        mock_client.get_repo.return_value = mock_repo
+        return patch("data.githubAdapter.Github", return_value=mock_client)
 
     def test_calls_delete_file(self):
         adapter = _make_adapter()

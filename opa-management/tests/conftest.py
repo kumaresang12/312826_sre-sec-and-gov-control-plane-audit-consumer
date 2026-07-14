@@ -10,8 +10,8 @@ def sample_github_config():
     return {
         "pat": "ghp_test_token",
         "owner": "Accenture-NEU",
-        "repo": "312826_OPA",
-        "targetBranch": "main",
+        "repo": "312826_OPA_Policies",
+        "targetBranch": "dev",
         "appId": "",
         "appPrivateKeyPath": "",
         "appPrivateKey": "",

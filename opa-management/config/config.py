@@ -13,10 +13,11 @@ CONFIG = {
         "authMethod": os.getenv("GITHUB_AUTH_METHOD", "github_app"),
         "apiUrl": os.getenv("GITHUB_API_URL", "https://api.github.com"),
         "owner": os.getenv("GITHUB_OWNER", "Accenture-NEU"),
-        "repo": os.getenv("GITHUB_REPO", "312826_OPA"),
+        "repo": os.getenv("GITHUB_REPO", "312826_OPA_Policies"),
         "targetBranch": os.getenv("GITHUB_TARGET_BRANCH", "dev"),
         # GitHub App auth must be set in the environment; never hardcode it here.
         "appId": os.getenv("GITHUB_APP_ID", ""),
+        "appPrivateKeyPath": os.getenv("GITHUB_APP_PRIVATE_KEY_PATH", ""),
         "appPrivateKey": os.getenv("GITHUB_APP_PRIVATE_KEY", ""),
         "appInstallationId": os.getenv("GITHUB_APP_INSTALLATION_ID", ""),
         # GITHUB_PAT (alternative to App auth)

@@ -42,3 +42,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Private keys (NEVER commit these)
+privateKey/
+*.pem

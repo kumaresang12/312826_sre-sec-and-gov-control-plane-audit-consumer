@@ -113,10 +113,19 @@ def process_opa_signal(message: Dict[str, Any]) -> None:
         )
         return
 
-    if signal_type == "opa_create":
-        _handle_create(filepath, data.get("content"), data)
-    elif signal_type == "opa_update":
-        _handle_update(filepath, data.get("content"), data)
+    if signal_type in ("opa_create", "opa_update"):
+        content = data.get("content")
+        if content is None:
+            logger.warning(
+                "Received '%s' signal for '%s' with no content — skipping.",
+                signal_type,
+                filepath,
+            )
+            return
+        if signal_type == "opa_create":
+            _handle_create(filepath, content, data)
+        else:
+            _handle_update(filepath, content, data)
     elif signal_type == "opa_delete":
         _handle_delete(filepath, data)
     else:

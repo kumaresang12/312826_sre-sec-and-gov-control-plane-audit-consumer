@@ -21,7 +21,7 @@ class TestConfig:
     def test_github_defaults(self):
         github = get_config()["github"]
         assert github["owner"] == "Accenture-NEU"
-        assert github["repo"] == "312826_OPA"
+        assert github["repo"] == "312826_OPA_Policies"
         assert github["targetBranch"] == "dev"
 
     def test_kafka_section_present(self):

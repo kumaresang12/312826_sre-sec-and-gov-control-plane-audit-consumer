@@ -18,8 +18,8 @@ class TestRun:
             "logLevel": "INFO",
             "github": {
                 "owner": "Accenture-NEU",
-                "repo": "312826_OPA",
-                "targetBranch": "main",
+                "repo": "312826_OPA_Policies",
+                "targetBranch": "dev",
             },
             "kafka": {
                 "bootstrapServers": "broker:9092",
@@ -51,7 +51,7 @@ class TestRun:
     ):
         mock_get_config.return_value = {
             "logLevel": "INFO",
-            "github": {"owner": "o", "repo": "r", "targetBranch": "main"},
+            "github": {"owner": "o", "repo": "r", "targetBranch": "dev"},
             "kafka": {},
         }
         mock_consumer = MockAdapter.return_value
@@ -72,7 +72,7 @@ class TestRun:
     ):
         mock_get_config.return_value = {
             "logLevel": "INFO",
-            "github": {"owner": "o", "repo": "r", "targetBranch": "main"},
+            "github": {"owner": "o", "repo": "r", "targetBranch": "dev"},
             "kafka": {},
         }
         mock_consumer = MockAdapter.return_value

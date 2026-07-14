@@ -21,7 +21,7 @@ opa_create / opa_update / opa_delete (Kafka)
          ▼
   opaMgmtService.process_opa_signal()
          │
-         ├──► GitHubWriteAdapter  ──► GitHub Repository (312826_OPA)
+         ├──► GitHubWriteAdapter  ──► GitHub Repository (312826_OPA_Policies)
          │
          └──► KafkaProducerAdapter ──► secgov.audit.events (Kafka)
                                                │
@@ -148,13 +148,15 @@ All settings are read from environment variables.
 
 | Variable | Default | Description |
 |---|---|---|
-| `GITHUB_PAT` | _(required)_ | GitHub Personal Access Token |
+| `GITHUB_AUTH_METHOD` | `github_app` | Authentication strategy: `github_app` (default) or `pat` |
 | `GITHUB_OWNER` | `Accenture-NEU` | GitHub organisation/owner |
-| `GITHUB_REPO` | `312826_OPA` | GitHub repository name |
-| `GITHUB_TARGET_BRANCH` | `main` | Branch to write files to |
-| `GITHUB_APP_ID` | _(optional)_ | GitHub App ID (alternative to PAT) |
-| `GITHUB_APP_INSTALLATION_ID` | _(optional)_ | GitHub App installation ID |
-| `GITHUB_APP_PRIVATE_KEY` | _(optional)_ | PEM private key for GitHub App |
+| `GITHUB_REPO` | `312826_OPA_Policies` | GitHub repository name |
+| `GITHUB_TARGET_BRANCH` | `dev` | Branch to write files to |
+| `GITHUB_APP_ID` | _(required)_ | GitHub App ID |
+| `GITHUB_APP_INSTALLATION_ID` | _(required)_ | GitHub App installation ID |
+| `GITHUB_APP_PRIVATE_KEY_PATH` | _(optional)_ | Path to a PEM file on disk. If set, the file content is read at runtime — preferred for volume-mounted secrets in Kubernetes. |
+| `GITHUB_APP_PRIVATE_KEY` | _(required if path not set)_ | Inline PEM content as a single-line string with escaped newlines (`\n`). Used automatically when `GITHUB_APP_PRIVATE_KEY_PATH` is empty or not set. |
+| `GITHUB_PAT` | _(optional)_ | Personal Access Token — only used when `GITHUB_AUTH_METHOD=pat` |
 | `KAFKA_BOOTSTRAP_SERVERS` | `127.0.0.1:9092` | Kafka broker addresses |
 | `KAFKA_CONSUMER_TOPICS` | `opa_create,opa_update,opa_delete` | Comma-separated topics |
 | `KAFKA_CONSUMER_GROUP_ID` | `opa-management-consumer-group` | Consumer group ID |
@@ -175,12 +177,22 @@ All settings are read from environment variables.
 # Install dependencies
 pip install -r requirements.txt
 
-# Set required secrets
-export GITHUB_PAT=ghp_your_personal_access_token
+# Set required secrets (GitHub App — default auth method)
+export GITHUB_APP_ID=your_app_id
+export GITHUB_APP_INSTALLATION_ID=your_installation_id
+
+# Option A — point to a PEM file on disk (recommended)
+export GITHUB_APP_PRIVATE_KEY_PATH=/path/to/private-key.pem
+
+# Option B — paste the PEM content directly (escape newlines as \n)
+# Use this when GITHUB_APP_PRIVATE_KEY_PATH is not set.
+# export GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIE...\n-----END RSA PRIVATE KEY-----"
 
 # Start the consumer
 python local_main.py
 ```
+
+> **PAT fallback** — set `GITHUB_AUTH_METHOD=pat` and `GITHUB_PAT=ghp_...` to use a Personal Access Token instead.
 
 ---
 

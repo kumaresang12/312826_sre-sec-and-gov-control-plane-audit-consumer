@@ -72,7 +72,7 @@ spec:
             - name: GITHUB_OWNER
               value: Accenture-NEU
             - name: GITHUB_REPO
-              value: 312826_OPA
+              value: 312826_OPA_Policies
             - name: GITHUB_TARGET_BRANCH
               value: main
             - name: GITHUB_PAT

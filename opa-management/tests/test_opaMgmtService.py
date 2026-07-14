@@ -60,8 +60,8 @@ class TestLifecycle:
 
         MockGitHub.assert_called_once_with(
             owner="Accenture-NEU",
-            repo="312826_OPA",
-            branch="main",
+            repo="312826_OPA_Policies",
+            branch="dev",
         )
         MockProducer.assert_called_once_with(config_override=sample_kafka_config)
         assert svc_mod._github is MockGitHub.return_value

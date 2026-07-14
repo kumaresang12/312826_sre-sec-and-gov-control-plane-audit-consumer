@@ -44,7 +44,7 @@ class KafkaConsumerAdapter:
         - ``topics``             — list of Kafka topics to subscribe to
         - ``topic``              — single Kafka topic (fallback when ``topics`` absent)
         - ``service_handler``    — callable invoked per message: ``fn(dict) -> None``
-        - ``consumerGroup``      — consumer group ID
+        - ``groupId``            — consumer group ID
         - ``autoOffsetReset``    — ``earliest`` | ``latest``
         - ``enableAutoCommit``   — manual commit by default (at-least-once)
         - ``maxPollIntervalMs``  — max interval between polls before rebalance
@@ -204,7 +204,7 @@ class KafkaConsumerAdapter:
             }
 
     @staticmethod
-    def _build_consumer_config(kafka_cfg: Dict[str, Any]) -> Dict[str, str]:
+    def _build_consumer_config(kafka_cfg: Dict[str, Any]) -> Dict[str, Any]:
         c = kafka_cfg.get("consumer", {})
         conf: Dict[str, Any] = {
             "bootstrap.servers": kafka_cfg.get("bootstrapServers", "127.0.0.1:9092"),

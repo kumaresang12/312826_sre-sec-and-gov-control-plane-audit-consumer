@@ -6,7 +6,7 @@ in a configured repository branch.  Authentication is handled by
 ``githubAuth.auto_auth()``.
 
 Usage:
-    adapter = GitHubWriteAdapter(owner="org", repo="my-repo", branch="main")
+    adapter = GitHubWriteAdapter(owner="org", repo="my-repo", branch="dev")
     sha = adapter.get_file_sha("path/to/file.json")
     adapter.create_or_update_file("path/to/file.json", {"key": "value"}, sha=None, commit_message="add file")
     adapter.delete_file("path/to/file.json", sha=sha, commit_message="remove file")
@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Optional
+from contextlib import contextmanager
+from typing import Any, Iterator, Optional
 
 from github import Auth, Github, GithubException
 
@@ -176,5 +177,10 @@ class GitHubWriteAdapter:
 
     # ── Private helpers ──────────────────────────────────────────────────────
 
-    def _client(self) -> Github:
-        return Github(auth=Auth.Token(self._auth.get_token()))
+    @contextmanager
+    def _client(self) -> Iterator[Github]:
+        client = Github(auth=Auth.Token(self._auth.get_token()))
+        try:
+            yield client
+        finally:
+            client.close()
